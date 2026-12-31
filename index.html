@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Classement vidéos à deux</title>
 <style>
-:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#77756e;--line:#e4e2dc;--accent:#3b6fd8;--err:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1b19;--card:#262623;--ink:#ecebe6;--muted:#9c9a92;--line:#3a3a36;--accent:#7aa3f0;--err:#e57368}}
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#77756e;--line:#e4e2dc;--accent:#3b6fd8;--err:#c0392b;--up:#006c10;--down:#c62f30;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b19;--card:#262623;--ink:#ecebe6;--muted:#9c9a92;--line:#3a3a36;--accent:#7aa3f0;--err:#e57368;--up:#0aac23;--down:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:1100px;margin:0 auto;padding:20px}
+main{max-width:1280px;margin:0 auto;padding:20px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 18px;font-size:13px}
@@ -22,9 +22,8 @@ button{font:inherit;border:1px solid var(--line);background:var(--card);color:va
 button:disabled{opacity:.35;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:10px 16px}
 button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:0}
-.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;align-items:start}
-.grid .wide{grid-column:1 / -1}
-@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:16px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
 .panel h2{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .drop{min-height:60px}
@@ -42,6 +41,54 @@ button.link{border:none;background:none;color:var(--muted);text-decoration:under
 .login form{display:flex;flex-direction:column;gap:10px}
 .login p{margin:0 0 6px}
 #loginErr{color:var(--err);font-size:13px;min-height:1em;margin:0}
+.grid>*,.two>*{min-width:0}
+.add{flex-wrap:wrap}
+.add input{flex:1 1 220px}
+.title.click{cursor:pointer}
+.title.click:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.move{min-width:34px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.move.up{color:var(--up)} .move.down{color:var(--down)}
+.who{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;font-size:12px;border-radius:99px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:24px 0 12px;flex-wrap:wrap}
+.tabs button{padding:8px 14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel h3{font-size:15px;margin:22px 0 4px}
+.panel h3:first-child{margin-top:0}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:0 0 14px}
+.facts div{font-size:12px;color:var(--muted)}
+.facts b{display:block;font-size:19px;color:var(--ink)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;touch-action:pan-y}
+.chart text{fill:var(--muted);font-size:12px}
+.chart text.end{fill:var(--ink)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:230px;z-index:2}
+.tip div,.legend span{display:flex;align-items:center;gap:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:4px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.bar .track{display:flex;align-items:center;gap:8px;font-size:13px}
+.bar i{display:block;height:16px;min-width:3px;background:var(--s1);border-radius:0 4px 4px 0}
+.bar .track span{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--muted)}
+summary{cursor:pointer;color:var(--muted);font-size:13px;margin:10px 0}
+dialog{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.dhead h2{font-size:19px;margin:0;word-break:break-word}
+@media (max-width:560px){
+.item{flex-wrap:wrap}
+.item .grip{display:none}
+.item .title{flex:1 1 calc(100% - 90px)}
+.item .title~.who{margin-left:auto}
+.mini{padding:5px 12px}
+}
+#warn{color:var(--err);font-size:13px;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -66,32 +113,35 @@ button.link{border:none;background:none;color:var(--muted);text-decoration:under
 
 <section id="app" hidden>
   <p class="sub" id="status">Connexion…</p>
+  <p id="warn" role="alert" hidden></p>
 
   <form class="add" id="addForm">
-    <input id="newTitle" placeholder="Ajouter le titre d'une vidéo" maxlength="200" autocomplete="off">
+    <input id="newTitle" placeholder="Ajouter un titre" aria-label="Titre à ajouter" maxlength="200" autocomplete="off">
+    <select id="newCreator" aria-label="Créateur du titre">
+      <option value="theo">Fait par Théo</option>
+      <option value="loic">Fait par Loïc</option>
+    </select>
     <button class="primary" type="submit">Ajouter</button>
   </form>
 
   <div class="grid">
-    <section class="panel">
-      <h2>À évaluer (non classées)</h2>
-      <div class="drop" id="pool"></div>
-    </section>
-    <section class="panel">
-      <h2>Ma liste (glisse pour classer)</h2>
-      <div class="drop" id="mine"></div>
-    </section>
-    <section class="panel">
-      <h2>Liste de l'autre</h2>
-      <div id="theirs"></div>
-    </section>
-    <section class="panel wide">
-      <h2>Classement moyen</h2>
-      <div id="avg"></div>
-    </section>
+    <section class="panel"><h2 id="hPool">À évaluer</h2><div class="drop" id="pool"></div></section>
+    <section class="panel"><h2 id="hMine">Ma liste</h2><div class="drop" id="mine"></div></section>
+    <section class="panel"><h2 id="hTheirs">Liste de l'autre</h2><div id="theirs"></div></section>
   </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-avg" aria-controls="view-avg"></button>
+    <button type="button" role="tab" id="tab-creators" aria-controls="view-creators">Par créateur</button>
+    <button type="button" role="tab" id="tab-stats" aria-controls="view-stats">Stats</button>
+  </div>
+  <section class="panel" role="tabpanel" id="view-avg" aria-labelledby="tab-avg"></section>
+  <section class="two" role="tabpanel" id="view-creators" aria-labelledby="tab-creators"></section>
+  <section class="panel" role="tabpanel" id="view-stats" aria-labelledby="tab-stats"></section>
 </section>
 </main>
+
+<dialog id="detail" aria-labelledby="dTitle"></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -125,29 +175,41 @@ const el = (tag, props = {}, kids = []) => {
 };
 const note = text => el('p', { className: 'empty', textContent: text });
 
+// Des modifs espacées de moins de 10 min comptent comme une seule modification
+const SESSION_MS = 10 * 60 * 1000;
+const CREATOR_COLOR = { theo: 'var(--s2)', loic: 'var(--s3)' };
+
 let me = null;          // 'theo' ou 'loic'
-let videos = {};        // id -> {title, addedBy, createdAt}
-let rankings = {};      // 'theo' | 'loic' -> [videoId, ...] (meilleur en premier, seulement les vidéos classées)
-let started = false;
+let videos = {};        // id -> {title, creator, addedBy, createdAt}
+let rankings = {};      // 'theo' | 'loic' -> [id, ...] (meilleur en premier)
+let history = [];       // [{id, user, order, at}] : une entrée par modification
+let ready = {};         // collections déjà reçues du serveur
+let historyBlocked = false;
+let states = [];        // état des classements après chaque modification
+let unsubs = [];
+let dragging = false;
+let tab = 'avg';
+let source = 'avg';     // classement affiché dans les stats
+let openId = null;      // titre ouvert dans la fiche
 
 // ---------- Connexion ----------
 auth.onAuthStateChanged(user => {
-  if (user) {
-    me = Object.keys(USERS).find(k => USERS[k].email === user.email) || null;
-    if (!me) { auth.signOut(); return; }
-    $('login').hidden = true;
-    $('app').hidden = false;
-    $('logout').hidden = false;
+  unsubs.forEach(f => f());
+  unsubs = [];
+  videos = {}; rankings = {}; history = []; ready = {}; historyBlocked = false;
+  $('warn').hidden = true;
+  me = user ? Object.keys(USERS).find(k => USERS[k].email === user.email) || null : null;
+  if (user && !me) { auth.signOut(); return; }
+  $('login').hidden = !!me;
+  $('app').hidden = !me;
+  $('logout').hidden = !me;
+  $('pwd').value = '';
+  if (me) {
     $('status').textContent = 'Connecté en tant que ' + USERS[me].label + '.';
-    if (!started) startListeners();
+    $('newCreator').value = me;
+    startListeners();
     render();
-  } else {
-    me = null;
-    $('login').hidden = false;
-    $('app').hidden = true;
-    $('logout').hidden = true;
-    $('pwd').value = '';
-  }
+  } else if ($('detail').open) $('detail').close();
 });
 
 $('loginForm').addEventListener('submit', async e => {
@@ -156,79 +218,147 @@ $('loginForm').addEventListener('submit', async e => {
   try {
     await auth.signInWithEmailAndPassword(USERS[$('who').value].email, $('pwd').value);
   } catch (err) {
-    $('loginErr').textContent = 'Mot de passe incorrect.';
+    const wrong = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'];
+    $('loginErr').textContent = wrong.includes(err.code) ? 'Mot de passe incorrect.' : 'Connexion impossible : ' + err.message;
   }
 });
 
 $('logout').addEventListener('click', () => auth.signOut());
 
-// ---------- Données en temps réel ----------
-function startListeners() {
-  started = true;
-  const onErr = err => { $('status').textContent = 'Erreur : ' + err.message; };
-  db.collection('videos').onSnapshot(snap => {
-    videos = {};
-    snap.docs.forEach(d => videos[d.id] = d.data());
-    render();
-  }, onErr);
-  db.collection('rankings').onSnapshot(snap => {
-    rankings = {};
-    snap.docs.forEach(d => rankings[d.id] = d.data().order || []);
-    render();
-  }, onErr);
+function warn(text) {
+  $('warn').textContent = text;
+  $('warn').hidden = false;
 }
 
-// Ma liste : seulement les vidéos existantes, dans mon ordre
-const myOrder = () => (rankings[me] || []).filter(id => videos[id]);
+// Lance une écriture et affiche l'erreur s'il y en a une
+async function write(action) {
+  try { await action(); }
+  catch (err) { warn('Modification non enregistrée : ' + err.message); }
+}
 
-// À évaluer : les vidéos qui ne sont pas dans ma liste
+// ---------- Données en temps réel ----------
+function startListeners() {
+  const listen = (name, apply, onErr) => unsubs.push(
+    db.collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (!ready[name] && snap.metadata.fromCache) return; // attendre la vraie réponse du serveur
+      if (ready[name] && !snap.docChanges().length) return;
+      ready[name] = true;
+      apply(snap.docs);
+      render();
+    }, onErr));
+  const fail = err => warn('Erreur de lecture : ' + err.message);
+  listen('videos', docs => { videos = {}; docs.forEach(d => videos[d.id] = d.data()); }, fail);
+  listen('rankings', docs => { rankings = {}; docs.forEach(d => rankings[d.id] = d.data().order || []); }, fail);
+  listen('history', docs => { history = docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.at - b.at); }, () => {
+    historyBlocked = true;
+    ready.history = true;
+    warn("L'historique est bloqué : publie les nouvelles règles Firestore pour activer les flèches et les stats.");
+    render();
+  });
+}
+
+const isReady = () => ready.videos && ready.rankings && ready.history;
+const existing = order => (order || []).filter(id => videos[id]);
+const listOf = u => existing(rankings[u]);
+const myOrder = () => listOf(me);
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const historyOf = u => history.filter(h => h.user === u);
+
+// Date de départ d'une liste créée avant l'existence de l'historique
+const baselineAt = order => Math.max(1, ...existing(order).map(id => videos[id].createdAt || 1));
+
 const poolIds = () => {
-  const mine = myOrder();
-  return Object.keys(videos)
-    .filter(id => !mine.includes(id))
+  const mine = new Set(myOrder());
+  return Object.keys(videos).filter(id => !mine.has(id))
     .sort((a, b) => (videos[a].createdAt || 0) - (videos[b].createdAt || 0));
 };
 
-// Classement moyen : position moyenne parmi les listes qui classent la vidéo (plus petit = mieux)
-function averages() {
-  const lists = Object.keys(rankings).map(u => (rankings[u] || []).filter(id => videos[id]));
-  const res = [];
-  for (const id of Object.keys(videos)) {
-    const pos = lists.filter(o => o.includes(id)).map(o => o.indexOf(id) + 1);
-    if (!pos.length) continue;
-    res.push({ id, avg: pos.reduce((a, b) => a + b, 0) / pos.length, n: pos.length });
-  }
-  return res.sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title));
+// Classement moyen : position moyenne parmi les listes qui classent le titre (plus petit = mieux)
+function averages(lists) {
+  const acc = {};
+  lists.forEach(list => list.forEach((id, i) => (acc[id] = acc[id] || []).push(i + 1)));
+  return Object.keys(acc)
+    .map(id => ({ id, n: acc[id].length, avg: acc[id].reduce((a, b) => a + b, 0) / acc[id].length }))
+    .sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title) || (a.id < b.id ? -1 : 1));
 }
 
-async function saveMine(order) {
-  await db.doc('rankings/' + me).set({ order });
+// Rejoue l'historique pour retrouver les trois classements après chaque modification
+function computeStates() {
+  let events = [...history];
+  for (const u of Object.keys(USERS)) {
+    const own = historyOf(u);
+    const now = rankings[u] || [];
+    if (!own.length) {
+      if (listOf(u).length) events.push({ user: u, order: now, at: baselineAt(now) });
+    } else if (!same(existing(own[own.length - 1].order), listOf(u))) {
+      events.push({ user: u, order: now, at: Date.now() });
+    }
+  }
+  events.sort((a, b) => a.at - b.at);
+  const cur = { theo: [], loic: [] };
+  states = events.map(e => {
+    cur[e.user] = existing(e.order);
+    return { at: e.at, user: e.user, theo: cur.theo, loic: cur.loic, avg: averages([cur.theo, cur.loic]).map(r => r.id) };
+  });
+}
+
+// Classement juste avant la dernière modification (null s'il n'y en a pas eu)
+function previous(src) {
+  const list = src === 'avg' ? states : states.filter(s => s.user === src);
+  return list.length > 1 ? list[list.length - 2][src] : null;
+}
+
+function saveMine(order) {
+  if (!isReady()) return;
+  return write(async () => {
+    const batch = db.batch();
+    batch.set(db.doc('rankings/' + me), { order });
+    if (!historyBlocked) {
+      const own = historyOf(me);
+      let last = own[own.length - 1];
+      let fresh = !last || last.base || Date.now() - last.at > SESSION_MS;
+      if (!last && myOrder().length) {
+        const at = baselineAt(rankings[me]);
+        last = { at };
+        batch.set(db.doc('history/' + me + '_base'), { user: me, order: rankings[me], at, base: true });
+      }
+      const at = Math.max(Date.now(), last ? last.at + 1 : 0);
+      batch.set(db.doc('history/' + (fresh ? me + '_' + at : last.id)), { user: me, order, at });
+    }
+    await batch.commit();
+  });
+}
+
+const CYCLE = { theo: 'loic', loic: 'theo' };
+const toggleCreator = id => write(() => db.doc('videos/' + id).update({ creator: CYCLE[videos[id].creator] || 'theo' }));
+
+function removeTitle(id) {
+  if (confirm('Supprimer « ' + videos[id].title + ' » pour vous deux ? Il disparaîtra aussi des classements et des stats.')) {
+    write(() => db.doc('videos/' + id).delete());
+  }
 }
 
 // ---------- Glisser-déposer ----------
+document.addEventListener('dragend', () => { dragging = false; render(); });
 function startDrag(e, data) {
+  dragging = true;
   e.dataTransfer.setData('text/plain', JSON.stringify(data));
   e.dataTransfer.effectAllowed = 'move';
 }
 function readDrag(e) {
   try { return JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return null; }
 }
-
 function dropOnMine(d, idx) {
-  if (!d) return;
+  if (!d || !videos[d.id]) return;
   const list = [...myOrder()];
-  if (d.from === 'mine') {
-    const from = list.indexOf(d.id);
-    if (from < 0) return;
+  const from = list.indexOf(d.id);
+  if (from >= 0) {
     list.splice(from, 1);
     if (from < idx) idx--;
-  } else if (list.includes(d.id)) {
-    return;
   }
   list.splice(idx, 0, d.id);
-  saveMine(list);
+  if (!same(list, myOrder())) saveMine(list);
 }
-
 $('mine').addEventListener('dragover', e => e.preventDefault());
 $('mine').addEventListener('drop', e => { e.preventDefault(); dropOnMine(readDrag(e), myOrder().length); });
 $('pool').addEventListener('dragover', e => e.preventDefault());
@@ -238,101 +368,390 @@ $('pool').addEventListener('drop', e => {
   if (d && d.from === 'mine') saveMine(myOrder().filter(x => x !== d.id));
 });
 
-// ---------- Affichage ----------
+// ---------- Éléments communs ----------
+const dot = color => { const d = el('i', { className: 'dot' }); if (color) d.style.background = color; return d; };
+const posEl = n => el('span', { className: 'pos', textContent: String(n) });
+
+function titleEl(id) {
+  const t = el('span', { className: 'title click', textContent: videos[id].title, tabIndex: 0, title: 'Voir ses stats' });
+  t.setAttribute('role', 'button');
+  t.onclick = () => openDetail(id);
+  t.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(id); } };
+  return t;
+}
+
+function whoEl(id) {
+  const c = videos[id].creator;
+  const label = USERS[c] ? USERS[c].label : 'Qui ?';
+  return el('button', { type: 'button', className: 'who', title: 'Créateur du titre : clique pour changer', onclick: () => toggleCreator(id) },
+    [dot(CREATOR_COLOR[c]), label]);
+}
+
+function moveEl(id, i, before) {
+  const was = before ? before.indexOf(id) : i;
+  const d = was - i;
+  const [cls, text, tip] = was < 0 ? ['', 'new', 'Vient d\'entrer dans le classement']
+    : d > 0 ? ['up', '▲ ' + d, 'A gagné ' + d + ' place' + (d > 1 ? 's' : '')]
+    : d < 0 ? ['down', '▼ ' + -d, 'A perdu ' + -d + ' place' + (d < -1 ? 's' : '')]
+    : ['', '–', 'Stable'];
+  const n = el('span', { className: 'move ' + cls, textContent: text, title: tip + ' à la dernière modification' });
+  n.setAttribute('aria-label', tip);
+  return n;
+}
+
+const btn = (text, title, onclick, disabled = false) => {
+  const b = el('button', { type: 'button', className: 'mini', textContent: text, title, onclick, disabled });
+  b.setAttribute('aria-label', title);
+  return b;
+};
+
+// ---------- Listes ----------
 function poolRow(id) {
-  const row = el('div', { className: 'item', draggable: true });
-  row.addEventListener('dragstart', e => startDrag(e, { from: 'pool', id }));
-  row.append(
-    el('span', { className: 'grip', textContent: '⋮⋮' }),
-    el('span', { className: 'title', textContent: videos[id].title }),
+  const row = el('div', { className: 'item', draggable: true }, [
+    el('span', { className: 'grip', textContent: '⋮⋮' }), titleEl(id), whoEl(id),
     el('span', { className: 'tools' }, [
-      el('button', { className: 'mini', textContent: 'Classer', onclick: () => saveMine([...myOrder(), id]) }),
-      el('button', { className: 'mini', textContent: '✕', title: 'Supprimer pour tout le monde',
-        onclick: () => db.doc('videos/' + id).delete() })
+      el('button', { type: 'button', className: 'mini', textContent: 'Classer', onclick: () => saveMine([...myOrder(), id]) }),
+      btn('✕', 'Supprimer pour tout le monde', () => removeTitle(id))
     ])
-  );
+  ]);
+  row.addEventListener('dragstart', e => startDrag(e, { from: 'pool', id }));
   return row;
 }
 
-function mineRow(id, i, list) {
-  const row = el('div', { className: 'item', draggable: true });
+function mineRow(id, i, list, before) {
+  const move = to => {
+    const o = [...list];
+    o.splice(to, 0, o.splice(i, 1)[0]);
+    saveMine(o);
+  };
+  const row = el('div', { className: 'item', draggable: true }, [
+    el('span', { className: 'grip', textContent: '⋮⋮' }), posEl(i + 1), moveEl(id, i, before), titleEl(id), whoEl(id),
+    el('span', { className: 'tools' }, [
+      btn('↑', 'Monter', () => move(i - 1), i === 0),
+      btn('↓', 'Descendre', () => move(i + 1), i === list.length - 1),
+      btn('↩', 'Remettre dans À évaluer', () => saveMine(list.filter(x => x !== id)))
+    ])
+  ]);
   row.addEventListener('dragstart', e => startDrag(e, { from: 'mine', id }));
   row.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); row.classList.add('over'); });
   row.addEventListener('dragleave', () => row.classList.remove('over'));
   row.addEventListener('drop', e => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     row.classList.remove('over');
     dropOnMine(readDrag(e), i);
   });
-  const move = (to) => {
-    const o = [...list];
-    const [x] = o.splice(i, 1);
-    o.splice(to, 0, x);
-    saveMine(o);
-  };
-  row.append(
-    el('span', { className: 'grip', textContent: '⋮⋮' }),
-    el('span', { className: 'pos', textContent: String(i + 1) }),
-    el('span', { className: 'title', textContent: videos[id].title }),
-    el('span', { className: 'tools' }, [
-      el('button', { className: 'mini', textContent: '▲', disabled: i === 0, onclick: () => move(i - 1) }),
-      el('button', { className: 'mini', textContent: '▼', disabled: i === list.length - 1, onclick: () => move(i + 1) }),
-      el('button', { className: 'mini', textContent: 'Retirer', title: 'Remettre dans À évaluer',
-        onclick: () => saveMine(list.filter(x => x !== id)) })
-    ])
-  );
   return row;
 }
 
+const fill = (node, kids, empty) => node.replaceChildren(...(kids.length ? kids : [note(empty)]));
+
 function render() {
-  if (!me) return;
+  if (!me || dragging) return;
+  if (!isReady()) {
+    for (const k of ['pool', 'mine', 'theirs', 'view-avg']) $(k).replaceChildren(note('Chargement…'));
+    showTab();
+    return;
+  }
+  computeStates();
 
   const pool = poolIds();
-  const poolEl = $('pool');
-  poolEl.replaceChildren();
-  if (!pool.length) poolEl.append(note('Aucune vidéo à évaluer.'));
-  pool.forEach(id => poolEl.append(poolRow(id)));
+  $('hPool').textContent = 'À évaluer (' + pool.length + ')';
+  fill($('pool'), pool.map(poolRow), 'Rien à évaluer.');
 
-  const mine = myOrder();
-  const mineEl = $('mine');
-  mineEl.replaceChildren();
-  if (!mine.length) mineEl.append(note('Glisse ici les vidéos de « À évaluer » pour les classer.'));
-  mine.forEach((id, i) => mineEl.append(mineRow(id, i, mine)));
+  const mine = myOrder(), mineBefore = previous(me);
+  $('hMine').textContent = 'Ma liste (' + mine.length + ')';
+  fill($('mine'), mine.map((id, i) => mineRow(id, i, mine, mineBefore)), 'Glisse ici les titres de « À évaluer » pour les classer.');
 
-  const theirsEl = $('theirs');
-  theirsEl.replaceChildren();
-  const others = Object.keys(USERS).filter(u => u !== me);
-  for (const u of others) {
-    theirsEl.append(el('p', { className: 'empty', textContent: USERS[u].label }));
-    const list = (rankings[u] || []).filter(id => videos[id]);
-    if (!list.length) theirsEl.append(note("Pas encore de classement."));
-    list.forEach((id, i) => theirsEl.append(el('div', { className: 'item' }, [
-      el('span', { className: 'pos', textContent: String(i + 1) }),
-      el('span', { className: 'title', textContent: videos[id].title })
-    ])));
-  }
+  const other = Object.keys(USERS).find(u => u !== me);
+  const theirs = listOf(other), theirsBefore = previous(other);
+  $('hTheirs').textContent = 'Liste de ' + USERS[other].label + ' (' + theirs.length + ')';
+  fill($('theirs'), theirs.map((id, i) => el('div', { className: 'item' },
+    [posEl(i + 1), moveEl(id, i, theirsBefore), titleEl(id), whoEl(id)])), 'Pas encore de classement.');
 
-  const avgEl = $('avg');
-  avgEl.replaceChildren();
-  const avg = averages();
-  if (!avg.length) avgEl.append(note('Rien de classé pour l\'instant.'));
-  avg.forEach((r, i) => avgEl.append(el('div', { className: 'item' }, [
-    el('span', { className: 'pos', textContent: String(i + 1) }),
-    el('span', { className: 'title', textContent: videos[r.id].title }),
-    el('span', { className: 'count', textContent: r.n + (r.n > 1 ? ' listes' : ' liste') }),
-    el('span', { className: 'avg', textContent: r.avg.toFixed(1) })
-  ])));
+  const avg = averages([listOf('theo'), listOf('loic')]);
+  $('tab-avg').textContent = 'Classement moyen (' + avg.length + ')';
+  renderAverage(avg);
+  renderCreators(avg);
+  showTab();
+  if (openId) videos[openId] ? renderDetail() : $('detail').close();
 }
 
+function avgRow(r, i, before) {
+  return el('div', { className: 'item' }, [
+    posEl(i + 1), moveEl(r.id, i, before), titleEl(r.id), whoEl(r.id),
+    el('span', { className: 'count', textContent: r.n > 1 ? '2 listes' : '1 liste' }),
+    el('span', { className: 'avg', textContent: r.avg.toLocaleString('fr-FR', { minimumFractionDigits: 1 }), title: 'Position moyenne' })
+  ]);
+}
+
+function renderAverage(avg) {
+  const before = previous('avg');
+  fill($('view-avg'), avg.map((r, i) => avgRow(r, i, before)), "Rien de classé pour l'instant.");
+}
+
+const facts = pairs => el('div', { className: 'facts' }, pairs.map(([k, v]) => el('div', {}, [el('b', { textContent: v }), k])));
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+function renderCreators(avg) {
+  const before = previous('avg'), top = timeAtTop('avg');
+  const ranked = avg.map((r, i) => ({ r, i }));
+  const panels = Object.keys(USERS).map(u => {
+    const own = ranked.filter(x => videos[x.r.id].creator === u);
+    const led = own.reduce((t, x) => t + (top[x.r.id] || 0), 0);
+    return el('section', { className: 'panel' }, [
+      el('h2', { textContent: 'Titres de ' + USERS[u].label + ' (' + own.length + ')' }),
+      ...(own.length ? [facts([
+        ['Place moyenne', mean(own.map(x => x.i + 1)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })],
+        ['Meilleure place', String(own[0].i + 1)],
+        ['Dans le top 10', String(own.filter(x => x.i < 10).length)],
+        ['Temps en n° 1', led ? duration(led) : '–']
+      ]), ...own.map(x => avgRow(x.r, x.i, before))] : [note('Aucun titre classé.')])
+    ]);
+  });
+  const unknown = ranked.filter(x => !USERS[videos[x.r.id].creator]);
+  if (unknown.length) {
+    const p = el('section', { className: 'panel' }, [
+      el('h2', { textContent: 'Créateur à préciser (' + unknown.length + ')' }),
+      el('p', { className: 'hint', textContent: 'Clique sur « Qui ? » : une fois pour Théo, deux fois pour Loïc.' }),
+      ...unknown.map(x => avgRow(x.r, x.i, before))
+    ]);
+    p.style.gridColumn = '1 / -1';
+    panels.push(p);
+  }
+  $('view-creators').replaceChildren(...panels);
+}
+
+// ---------- Onglets ----------
+const TABS = ['avg', 'creators', 'stats'];
+function showTab() {
+  for (const t of TABS) {
+    $('view-' + t).hidden = t !== tab;
+    $('tab-' + t).setAttribute('aria-selected', String(t === tab));
+  }
+  if (tab === 'stats') renderStats();
+}
+TABS.forEach(t => $('tab-' + t).addEventListener('click', () => { tab = t; showTab(); }));
+
+// ---------- Stats ----------
+function duration(ms) {
+  const min = ms / 60000;
+  if (min < 60) return Math.max(1, Math.round(min)) + ' min';
+  if (min < 48 * 60) return Math.round(min / 60) + ' h';
+  return Math.round(min / 1440) + ' j';
+}
+const fmtDay = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtFull = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+// Durée passée en première place par chaque titre
+function timeAtTop(src) {
+  const res = {};
+  states.forEach((s, i) => {
+    const end = i + 1 < states.length ? states[i + 1].at : Date.now();
+    if (s[src][0]) res[s[src][0]] = (res[s[src][0]] || 0) + Math.max(0, end - s.at);
+  });
+  return res;
+}
+
+const rankIn = (s, src, id) => { const i = s[src].indexOf(id); return i < 0 ? null : i + 1; };
+
+function renderStats() {
+  const view = $('view-stats');
+  if (!isReady() || !states.length) {
+    view.replaceChildren(note('Les stats apparaîtront dès le premier classement.'));
+    return;
+  }
+  const pick = el('select', { id: 'source' }, [['avg', 'Classement moyen'], ['theo', 'Liste de Théo'], ['loic', 'Liste de Loïc']]
+    .map(([value, textContent]) => el('option', { value, textContent, selected: value === source })));
+  pick.setAttribute('aria-label', 'Classement étudié');
+  pick.onchange = () => { source = pick.value; renderStats(); $('source').focus(); };
+
+  const now = states[states.length - 1][source];
+  if (!now.length) { view.replaceChildren(pick, note('Cette liste est vide.')); return; }
+
+  // La couleur suit le titre (ordre d'ajout), pas sa place
+  const top5 = now.slice(0, 5);
+  const byAge = [...top5].sort((a, b) => (videos[a].createdAt || 0) - (videos[b].createdAt || 0) || (a < b ? -1 : 1));
+  const chart = el('div', { className: 'chart' });
+  const top = timeAtTop(source);
+  const leaders = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 10);
+  const longest = top[leaders[0]] || 1;
+
+  const changes = [];
+  let leader = null;
+  states.forEach(s => {
+    const first = s[source][0] || null;
+    if (first !== leader) { if (first) changes.push({ at: s.at, id: first, from: leader }); leader = first; }
+  });
+
+  view.replaceChildren(
+    pick,
+    el('h3', { textContent: 'Évolution du top 5 actuel' }),
+    el('p', { className: 'hint', textContent: 'Position de chaque titre au fil du temps. Clique sur un nom pour voir ses stats.' }),
+    chart,
+    el('h3', { textContent: 'Temps passé en n° 1' }),
+    ...leaders.map(id => {
+      const bar = el('i');
+      bar.style.width = (top[id] / longest * 75) + '%';
+      return el('div', { className: 'bar' }, [titleEl(id), el('div', { className: 'track' }, [bar, el('span', { textContent: duration(top[id]) })])]);
+    }),
+    el('h3', { textContent: 'Changements de n° 1' }),
+    table(['Date', 'Nouveau n° 1', 'À la place de'], changes.reverse().slice(0, 15).map(c =>
+      [fmtFull(c.at), titleEl(c.id), c.from ? videos[c.from].title : '–']))
+  );
+  lineChart(chart, {
+    maxRank: 10, clamp: true, endLabels: true,
+    series: top5.map(id => ({ id, name: videos[id].title, color: 'var(--s' + (byAge.indexOf(id) + 1) + ')', ranks: states.map(s => rankIn(s, source, id)) }))
+  });
+}
+
+const table = (heads, rows) => el('table', {}, [
+  el('tr', {}, heads.map(h => el('th', { textContent: h }))),
+  ...rows.map(r => el('tr', {}, r.map(c => el('td', {}, [c]))))
+]);
+
+// ---------- Fiche d'un titre ----------
+function openDetail(id) {
+  openId = id;
+  if (!$('detail').open) $('detail').showModal();
+  renderDetail();
+}
+$('detail').addEventListener('close', () => { openId = null; });
+$('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
+
+function renderDetail() {
+  const id = openId, v = videos[id];
+  const names = { avg: 'Classement moyen', theo: 'Liste de Théo', loic: 'Liste de Loïc' };
+  const colors = { avg: 'var(--s1)', ...CREATOR_COLOR };
+  const last = states[states.length - 1];
+  const nowIn = src => { const r = last && rankIn(last, src, id); return r ? 'n° ' + r : '–'; };
+  const avgRanks = states.map(s => rankIn(s, 'avg', id)).filter(Boolean);
+  const top = timeAtTop('avg')[id];
+  const chart = el('div', { className: 'chart' });
+  const head = el('h2', { id: 'dTitle', textContent: v.title });
+  const kids = [
+    el('div', { className: 'dhead' }, [head, btn('✕', 'Fermer', () => $('detail').close())]),
+    el('p', { className: 'hint' }, ['Créateur : ', whoEl(id), v.createdAt ? ' · Ajouté le ' + fmtDay(v.createdAt) : '']),
+    facts([['Classement moyen', nowIn('avg')], ['Chez Théo', nowIn('theo')], ['Chez Loïc', nowIn('loic')],
+      ['Meilleure place moyenne', avgRanks.length ? 'n° ' + Math.min(...avgRanks) : '–'],
+      ['Pire place moyenne', avgRanks.length ? 'n° ' + Math.max(...avgRanks) : '–'],
+      ['Temps en n° 1', top ? duration(top) : '–']])
+  ];
+  const series = ['avg', 'theo', 'loic'].map(src => ({ name: names[src], color: colors[src], ranks: states.map(s => rankIn(s, src, id)) }))
+    .filter(s => s.ranks.some(Boolean));
+  if (series.length) {
+    const rows = [];
+    states.forEach((s, i) => {
+      const r = ['avg', 'theo', 'loic'].map(src => rankIn(s, src, id));
+      const p = i ? ['avg', 'theo', 'loic'].map(src => rankIn(states[i - 1], src, id)) : [null, null, null];
+      if (!same(r, p)) rows.push([fmtFull(s.at), ...r.map(x => x ? String(x) : '–')]);
+    });
+    const details = el('details', {}, [el('summary', { textContent: 'Voir tous ses changements de place' }),
+      table(['Date', 'Moyen', 'Théo', 'Loïc'], rows.reverse())]);
+    details.open = !!$('detail').querySelector('details[open]');
+    kids.push(el('div', { className: 'legend' }, series.map(s => el('span', {}, [dot(s.color), s.name]))), chart, details);
+  } else kids.push(note("Pas encore classé, donc pas encore de courbe."));
+  $('detail').replaceChildren(...kids);
+  if (series.length) lineChart(chart, { maxRank: Math.max(3, ...series.flatMap(s => s.ranks.filter(Boolean))), series });
+}
+
+// ---------- Courbes (n° 1 en haut) ----------
+function svg(tag, attrs, text) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) k === 'style' ? n.style.cssText = attrs[k] : n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function lineChart(box, { series, maxRank, clamp, endLabels }) {
+  const W = Math.max(280, box.clientWidth), H = 290;
+  const L = 34, R = endLabels ? Math.min(170, W * 0.32) : 14, T = 14, B = 28;
+  const floor = clamp ? maxRank + 1 : maxRank;   // dernière ligne = « au-delà du top 10 »
+  const firstIdx = Math.max(0, states.findIndex((_, i) => series.some(s => s.ranks[i])));
+  const t0 = states[firstIdx].at, t1 = Math.max(Date.now(), t0 + 60000);
+  const x = t => L + (Math.max(t, t0) - t0) / (t1 - t0) * (W - L - R);
+  const y = r => T + (Math.min(r, floor) - 1) / (floor - 1) * (H - T - B);
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Évolution des positions de ' + series.map(s => s.name).join(', ') });
+
+  const step = Math.max(1, Math.ceil((maxRank - 1) / 6));
+  const ticks = clamp ? [1, 3, 5, 10, 11] : [];
+  if (!clamp) for (let r = 1; r <= maxRank; r += step) ticks.push(r);
+  for (const r of ticks) {
+    root.append(svg('line', { x1: L, x2: W - R, y1: y(r), y2: y(r), style: 'stroke:var(--line)' }),
+      svg('text', { x: L - 8, y: y(r) + 4, 'text-anchor': 'end' }, clamp && r > maxRank ? '11+' : r));
+  }
+  const span = t1 - t0, n = W < 520 ? 2 : 4;
+  const fmt = span < 86400000 ? { hour: '2-digit', minute: '2-digit' }
+    : span < 5 * 86400000 ? { day: 'numeric', month: 'short', hour: '2-digit' } : { day: 'numeric', month: 'short' };
+  for (let i = 0; i < n; i++) {
+    const t = t0 + span * i / (n - 1);
+    root.append(svg('text', { x: x(t), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' },
+      i === n - 1 ? 'maintenant' : new Date(t).toLocaleString('fr-FR', fmt)));
+  }
+
+  for (const s of series) {
+    let d = '', pen = false;
+    for (let i = firstIdx; i < states.length; i++) {
+      const r = s.ranks[i], end = i + 1 < states.length ? states[i + 1].at : t1;
+      if (!r) { pen = false; continue; }
+      d += (pen ? 'V' : 'M' + x(states[i].at) + ' ') + y(r) + 'H' + x(end);
+      pen = true;
+    }
+    root.append(svg('path', { d, style: `fill:none;stroke:${s.color};stroke-width:2;stroke-linejoin:round;stroke-linecap:round` }));
+  }
+  for (const s of series) {
+    const r = s.ranks[s.ranks.length - 1];
+    if (!r) continue;
+    root.append(svg('circle', { cx: x(t1), cy: y(r), r: 5, style: `fill:${s.color};stroke:var(--card);stroke-width:2` }));
+    if (endLabels) {
+      const max = Math.floor((R - 14) / 7);
+      const t = svg('text', { x: x(t1) + 11, y: y(r) + 4, class: 'end', style: 'cursor:pointer' },
+        s.name.length > max ? s.name.slice(0, max - 1) + '…' : s.name);
+      t.addEventListener('click', () => openDetail(s.id));
+      root.append(t);
+    }
+  }
+
+  const cross = svg('line', { y1: T, y2: H - B, style: 'stroke:var(--muted);display:none' });
+  root.append(cross);
+  const tip = el('div', { className: 'tip', hidden: true });
+  const hide = () => { tip.hidden = true; cross.style.display = 'none'; };
+  const show = e => {
+    const rect = root.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width * W;
+    if (px < L || px > W - R) return hide();
+    const t = t0 + (px - L) / (W - L - R) * span;
+    let i = firstIdx;
+    while (i + 1 < states.length && states[i + 1].at <= t) i++;
+    cross.style.display = '';
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px);
+    tip.replaceChildren(el('b', { textContent: fmtFull(t) }), ...series.filter(s => s.ranks[i]).sort((a, b) => a.ranks[i] - b.ranks[i])
+      .map(s => el('div', {}, [dot(s.color), 'n° ' + s.ranks[i] + ' · ' + s.name])));
+    tip.hidden = false;
+    tip.style.left = Math.max(0, px > W / 2 ? px - tip.offsetWidth - 12 : px + 12) + 'px';
+  };
+  root.addEventListener('pointermove', show);
+  root.addEventListener('pointerdown', show);
+  root.addEventListener('pointerleave', hide);
+  box.replaceChildren(root, tip);
+}
+
+let resizeTimer, lastWidth = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === lastWidth) return;
+  lastWidth = innerWidth;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (me && isReady()) { if (tab === 'stats') renderStats(); if (openId) renderDetail(); } }, 150);
+});
+
 // ---------- Ajout d'un titre (visible des deux côtés, non classé) ----------
-$('addForm').addEventListener('submit', async e => {
+$('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const title = $('newTitle').value.trim();
   if (!title || !me) return;
   const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  await db.doc('videos/' + id).set({ title, addedBy: me, createdAt: Date.now() });
+  const creator = $('newCreator').value;
   $('newTitle').value = '';
+  write(() => db.doc('videos/' + id).set({ title, creator, addedBy: me, createdAt: Date.now() }));
 });
 </script>
 </body>
