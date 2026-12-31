@@ -3,85 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Classement vidéos à deux</title>
 <style>
-:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#77756e;--line:#e4e2dc;--accent:#3b6fd8}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1b19;--card:#262623;--ink:#ecebe6;--muted:#9c9a92;--line:#3a3a36;--accent:#7aa3f0}}
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#77756e;--line:#e4e2dc;--accent:#3b6fd8;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b19;--card:#262623;--ink:#ecebe6;--muted:#9c9a92;--line:#3a3a36;--accent:#7aa3f0;--err:#e57368}}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:1000px;margin:0 auto;padding:20px}
+main{max-width:1100px;margin:0 auto;padding:20px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 18px;font-size:13px}
 .add{display:flex;gap:8px;margin-bottom:20px}
-.add input,#setup input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.add input{flex:1;min-width:0}
 button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:10px 16px}
 button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:0}
-.grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;align-items:start}
+.grid .wide{grid-column:1 / -1}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
 .panel h2{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.drop{min-height:60px}
 .item{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg)}
 .item.over{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.item.dragging{opacity:.4}
 .pos{min-width:24px;text-align:center;font-weight:700;color:var(--muted)}
 .title{flex:1;min-width:0;word-break:break-word}
 .grip{cursor:grab;color:var(--muted);user-select:none;padding:0 2px}
 .avg{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+.count{color:var(--muted);font-size:12px;white-space:nowrap}
 .mini{padding:2px 8px;font-size:12px}
 .empty{color:var(--muted);font-style:italic;font-size:13px;margin:4px 0}
 .tools{display:flex;gap:4px}
-#setup{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
-#setup .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:360px;width:100%}
-#setup p{margin:0 0 12px}
-#setup form{display:flex;gap:8px}
+.login{max-width:360px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.login form{display:flex;flex-direction:column;gap:10px}
+.login p{margin:0 0 6px}
+#loginErr{color:var(--err);font-size:13px;min-height:1em;margin:0}
 </style>
 </head>
 <body>
 <main>
 <header>
   <h1>Notre classement</h1>
-  <button class="link" id="changeName" type="button">Changer de nom</button>
+  <button class="link" id="logout" type="button" hidden>Se déconnecter</button>
 </header>
-<p class="sub" id="status">Connexion…</p>
 
-<form class="add" id="addForm">
-  <input id="newTitle" placeholder="Ajouter une vidéo (titre ou lien)" maxlength="200" autocomplete="off">
-  <button class="primary" type="submit">Ajouter</button>
-</form>
+<section class="login" id="login" hidden>
+  <p><strong>Connexion</strong></p>
+  <form id="loginForm">
+    <select id="who">
+      <option value="theo">Théo</option>
+      <option value="loic">Loïc</option>
+    </select>
+    <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+    <button class="primary" type="submit">Se connecter</button>
+    <p id="loginErr"></p>
+  </form>
+</section>
 
-<div class="grid">
-  <section class="panel">
-    <h2>Ma liste (glisse pour réordonner)</h2>
-    <div id="mine"></div>
-  </section>
-  <section class="panel">
-    <h2>Liste de l'autre</h2>
-    <div id="theirs"></div>
-  </section>
-  <section class="panel">
-    <h2>Classement moyen</h2>
-    <div id="avg"></div>
-  </section>
-</div>
+<section id="app" hidden>
+  <p class="sub" id="status">Connexion…</p>
+
+  <form class="add" id="addForm">
+    <input id="newTitle" placeholder="Ajouter le titre d'une vidéo" maxlength="200" autocomplete="off">
+    <button class="primary" type="submit">Ajouter</button>
+  </form>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>À évaluer (non classées)</h2>
+      <div class="drop" id="pool"></div>
+    </section>
+    <section class="panel">
+      <h2>Ma liste (glisse pour classer)</h2>
+      <div class="drop" id="mine"></div>
+    </section>
+    <section class="panel">
+      <h2>Liste de l'autre</h2>
+      <div id="theirs"></div>
+    </section>
+    <section class="panel wide">
+      <h2>Classement moyen</h2>
+      <div id="avg"></div>
+    </section>
+  </div>
+</section>
 </main>
 
-<div id="setup" hidden>
-  <div class="box">
-    <p><strong>Qui es-tu ?</strong><br><span style="color:var(--muted);font-size:13px">Ton prénom sert à retrouver ta liste. Pour toi et ton pote, choisissez des prénoms différents.</span></p>
-    <form id="setupForm">
-      <input id="nameInput" placeholder="Ton prénom" maxlength="30" autocomplete="off" required>
-      <button class="primary" type="submit">OK</button>
-    </form>
-  </div>
-</div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// Configuration du projet Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyA91aHQ8M7yjVqky-XxGY3aOPoUCxpuT4c",
   authDomain: "edit-leaderbord.firebaseapp.com",
@@ -91,7 +106,14 @@ const firebaseConfig = {
   appId: "1:845365221045:web:79cdf1da7749ddd03a50fc"
 };
 
+// Les deux comptes (créés à la main dans la console Firebase, sans inscription possible)
+const USERS = {
+  theo: { label: 'Théo', email: 'theo@classement-app.fr' },
+  loic: { label: 'Loïc', email: 'loic@classement-app.fr' }
+};
+
 firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 const db = firebase.firestore();
 
 const $ = id => document.getElementById(id);
@@ -101,168 +123,217 @@ const el = (tag, props = {}, kids = []) => {
   for (const k of kids) n.append(k);
   return n;
 };
+const note = text => el('p', { className: 'empty', textContent: text });
 
-const NAME_KEY = 'classement-me';
-let me = localStorage.getItem(NAME_KEY) || null;
-let videos = {};    // id -> {title, addedBy, createdAt}
-let rankings = {};  // prénom -> [videoId, ...] (meilleur en premier)
-let dragFrom = null;
+let me = null;          // 'theo' ou 'loic'
+let videos = {};        // id -> {title, addedBy, createdAt}
+let rankings = {};      // 'theo' | 'loic' -> [videoId, ...] (meilleur en premier, seulement les vidéos classées)
+let started = false;
 
-function setName(name) {
-  me = name.trim().toLowerCase();
-  localStorage.setItem(NAME_KEY, me);
-  $('setup').hidden = true;
-  $('status').textContent = 'Connecté en tant que ' + name.trim() + '.';
-  $('addForm').querySelector('button').disabled = false;
-  $('newTitle').disabled = false;
-  render();
-}
+// ---------- Connexion ----------
+auth.onAuthStateChanged(user => {
+  if (user) {
+    me = Object.keys(USERS).find(k => USERS[k].email === user.email) || null;
+    if (!me) { auth.signOut(); return; }
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('logout').hidden = false;
+    $('status').textContent = 'Connecté en tant que ' + USERS[me].label + '.';
+    if (!started) startListeners();
+    render();
+  } else {
+    me = null;
+    $('login').hidden = false;
+    $('app').hidden = true;
+    $('logout').hidden = true;
+    $('pwd').value = '';
+  }
+});
 
-$('setupForm').addEventListener('submit', e => {
+$('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('nameInput').value.trim();
-  if (v) setName(v);
+  $('loginErr').textContent = '';
+  try {
+    await auth.signInWithEmailAndPassword(USERS[$('who').value].email, $('pwd').value);
+  } catch (err) {
+    $('loginErr').textContent = 'Mot de passe incorrect.';
+  }
 });
 
-$('changeName').addEventListener('click', () => {
-  $('nameInput').value = '';
-  $('setup').hidden = false;
-  $('nameInput').focus();
-});
+$('logout').addEventListener('click', () => auth.signOut());
 
-// Écoute en temps réel
-db.collection('videos').onSnapshot(snap => {
-  videos = {};
-  snap.docs.forEach(d => videos[d.id] = d.data());
-  render();
-}, err => { $('status').textContent = 'Erreur de connexion à la base : ' + err.message; });
+// ---------- Données en temps réel ----------
+function startListeners() {
+  started = true;
+  const onErr = err => { $('status').textContent = 'Erreur : ' + err.message; };
+  db.collection('videos').onSnapshot(snap => {
+    videos = {};
+    snap.docs.forEach(d => videos[d.id] = d.data());
+    render();
+  }, onErr);
+  db.collection('rankings').onSnapshot(snap => {
+    rankings = {};
+    snap.docs.forEach(d => rankings[d.id] = d.data().order || []);
+    render();
+  }, onErr);
+}
 
-db.collection('rankings').onSnapshot(snap => {
-  rankings = {};
-  snap.docs.forEach(d => rankings[d.id] = (d.data().order) || []);
-  render();
-});
+// Ma liste : seulement les vidéos existantes, dans mon ordre
+const myOrder = () => (rankings[me] || []).filter(id => videos[id]);
 
-// Ordre d'une personne : ses choix d'abord, puis les nouvelles vidéos (ajout en bas)
-function orderFor(name) {
-  const base = (rankings[name] || []).filter(id => videos[id]);
-  const rest = Object.keys(videos)
-    .filter(id => !base.includes(id))
+// À évaluer : les vidéos qui ne sont pas dans ma liste
+const poolIds = () => {
+  const mine = myOrder();
+  return Object.keys(videos)
+    .filter(id => !mine.includes(id))
     .sort((a, b) => (videos[a].createdAt || 0) - (videos[b].createdAt || 0));
-  return [...base, ...rest];
+};
+
+// Classement moyen : position moyenne parmi les listes qui classent la vidéo (plus petit = mieux)
+function averages() {
+  const lists = Object.keys(rankings).map(u => (rankings[u] || []).filter(id => videos[id]));
+  const res = [];
+  for (const id of Object.keys(videos)) {
+    const pos = lists.filter(o => o.includes(id)).map(o => o.indexOf(id) + 1);
+    if (!pos.length) continue;
+    res.push({ id, avg: pos.reduce((a, b) => a + b, 0) / pos.length, n: pos.length });
+  }
+  return res.sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title));
 }
 
-// Classement moyen : position moyenne sur toutes les listes (plus petit = mieux)
-function average() {
-  const orders = Object.keys(rankings).map(orderFor);
-  if (!orders.length) return [];
-  return Object.keys(videos).map(id => {
-    const pos = orders.map(o => o.indexOf(id) + 1);
-    return { id, avg: pos.reduce((a, b) => a + b, 0) / pos.length };
-  }).sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title));
-}
-
-async function saveOrder(order) {
-  if (!me) return;
+async function saveMine(order) {
   await db.doc('rankings/' + me).set({ order });
 }
 
-async function moveItem(list, from, to) {
-  if (from === to || from == null) return;
-  const o = [...list];
-  const [x] = o.splice(from, 1);
-  o.splice(to, 0, x);
-  await saveOrder(o);
+// ---------- Glisser-déposer ----------
+function startDrag(e, data) {
+  e.dataTransfer.setData('text/plain', JSON.stringify(data));
+  e.dataTransfer.effectAllowed = 'move';
+}
+function readDrag(e) {
+  try { return JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return null; }
 }
 
-function myRow(id, i, list) {
+function dropOnMine(d, idx) {
+  if (!d) return;
+  const list = [...myOrder()];
+  if (d.from === 'mine') {
+    const from = list.indexOf(d.id);
+    if (from < 0) return;
+    list.splice(from, 1);
+    if (from < idx) idx--;
+  } else if (list.includes(d.id)) {
+    return;
+  }
+  list.splice(idx, 0, d.id);
+  saveMine(list);
+}
+
+$('mine').addEventListener('dragover', e => e.preventDefault());
+$('mine').addEventListener('drop', e => { e.preventDefault(); dropOnMine(readDrag(e), myOrder().length); });
+$('pool').addEventListener('dragover', e => e.preventDefault());
+$('pool').addEventListener('drop', e => {
+  e.preventDefault();
+  const d = readDrag(e);
+  if (d && d.from === 'mine') saveMine(myOrder().filter(x => x !== d.id));
+});
+
+// ---------- Affichage ----------
+function poolRow(id) {
   const row = el('div', { className: 'item', draggable: true });
-  row.addEventListener('dragstart', () => { dragFrom = i; row.classList.add('dragging'); });
-  row.addEventListener('dragend', () => { row.classList.remove('dragging'); dragFrom = null; });
-  row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('over'); });
-  row.addEventListener('dragleave', () => row.classList.remove('over'));
-  row.addEventListener('drop', e => {
-    e.preventDefault();
-    row.classList.remove('over');
-    moveItem(list, dragFrom, i);
-  });
-
-  const up = el('button', { className: 'mini', textContent: '▲', disabled: i === 0,
-    onclick: () => moveItem(list, i, i - 1) });
-  const down = el('button', { className: 'mini', textContent: '▼', disabled: i === list.length - 1,
-    onclick: () => moveItem(list, i, i + 1) });
-  const del = el('button', { className: 'mini', textContent: '✕', title: 'Supprimer la vidéo',
-    onclick: async () => {
-      await db.doc('videos/' + id).delete();
-      await saveOrder(list.filter(x => x !== id));
-    } });
-
+  row.addEventListener('dragstart', e => startDrag(e, { from: 'pool', id }));
   row.append(
     el('span', { className: 'grip', textContent: '⋮⋮' }),
-    el('span', { className: 'pos', textContent: String(i + 1) }),
     el('span', { className: 'title', textContent: videos[id].title }),
-    el('span', { className: 'tools' }, [up, down, del])
+    el('span', { className: 'tools' }, [
+      el('button', { className: 'mini', textContent: 'Classer', onclick: () => saveMine([...myOrder(), id]) }),
+      el('button', { className: 'mini', textContent: '✕', title: 'Supprimer pour tout le monde',
+        onclick: () => db.doc('videos/' + id).delete() })
+    ])
   );
   return row;
 }
 
-function readRow(id, i) {
-  return el('div', { className: 'item' }, [
+function mineRow(id, i, list) {
+  const row = el('div', { className: 'item', draggable: true });
+  row.addEventListener('dragstart', e => startDrag(e, { from: 'mine', id }));
+  row.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); row.classList.add('over'); });
+  row.addEventListener('dragleave', () => row.classList.remove('over'));
+  row.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    row.classList.remove('over');
+    dropOnMine(readDrag(e), i);
+  });
+  const move = (to) => {
+    const o = [...list];
+    const [x] = o.splice(i, 1);
+    o.splice(to, 0, x);
+    saveMine(o);
+  };
+  row.append(
+    el('span', { className: 'grip', textContent: '⋮⋮' }),
     el('span', { className: 'pos', textContent: String(i + 1) }),
-    el('span', { className: 'title', textContent: videos[id].title })
-  ]);
+    el('span', { className: 'title', textContent: videos[id].title }),
+    el('span', { className: 'tools' }, [
+      el('button', { className: 'mini', textContent: '▲', disabled: i === 0, onclick: () => move(i - 1) }),
+      el('button', { className: 'mini', textContent: '▼', disabled: i === list.length - 1, onclick: () => move(i + 1) }),
+      el('button', { className: 'mini', textContent: 'Retirer', title: 'Remettre dans À évaluer',
+        onclick: () => saveMine(list.filter(x => x !== id)) })
+    ])
+  );
+  return row;
 }
 
 function render() {
-  // Ma liste
-  const mine = me ? orderFor(me) : [];
+  if (!me) return;
+
+  const pool = poolIds();
+  const poolEl = $('pool');
+  poolEl.replaceChildren();
+  if (!pool.length) poolEl.append(note('Aucune vidéo à évaluer.'));
+  pool.forEach(id => poolEl.append(poolRow(id)));
+
+  const mine = myOrder();
   const mineEl = $('mine');
   mineEl.replaceChildren();
-  if (!me) mineEl.append(el('p', { className: 'empty', textContent: 'Indique ton prénom pour commencer.' }));
-  else if (!mine.length) mineEl.append(el('p', { className: 'empty', textContent: 'Ajoute une première vidéo.' }));
-  mine.forEach((id, i) => mineEl.append(myRow(id, i, mine)));
+  if (!mine.length) mineEl.append(note('Glisse ici les vidéos de « À évaluer » pour les classer.'));
+  mine.forEach((id, i) => mineEl.append(mineRow(id, i, mine)));
 
-  // Liste des autres
-  const others = Object.keys(rankings).filter(n => n !== me);
   const theirsEl = $('theirs');
   theirsEl.replaceChildren();
-  if (!others.length) theirsEl.append(el('p', { className: 'empty', textContent: "L'autre n'a pas encore fait sa liste." }));
-  others.forEach(n => {
-    theirsEl.append(el('p', { className: 'empty', textContent: n }));
-    orderFor(n).forEach((id, i) => theirsEl.append(readRow(id, i)));
-  });
+  const others = Object.keys(USERS).filter(u => u !== me);
+  for (const u of others) {
+    theirsEl.append(el('p', { className: 'empty', textContent: USERS[u].label }));
+    const list = (rankings[u] || []).filter(id => videos[id]);
+    if (!list.length) theirsEl.append(note("Pas encore de classement."));
+    list.forEach((id, i) => theirsEl.append(el('div', { className: 'item' }, [
+      el('span', { className: 'pos', textContent: String(i + 1) }),
+      el('span', { className: 'title', textContent: videos[id].title })
+    ])));
+  }
 
-  // Classement moyen
   const avgEl = $('avg');
   avgEl.replaceChildren();
-  const avg = average();
-  if (!avg.length) avgEl.append(el('p', { className: 'empty', textContent: "Rien à classer pour l'instant." }));
+  const avg = averages();
+  if (!avg.length) avgEl.append(note('Rien de classé pour l\'instant.'));
   avg.forEach((r, i) => avgEl.append(el('div', { className: 'item' }, [
     el('span', { className: 'pos', textContent: String(i + 1) }),
     el('span', { className: 'title', textContent: videos[r.id].title }),
+    el('span', { className: 'count', textContent: r.n + (r.n > 1 ? ' listes' : ' liste') }),
     el('span', { className: 'avg', textContent: r.avg.toFixed(1) })
   ])));
 }
 
+// ---------- Ajout d'un titre (visible des deux côtés, non classé) ----------
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault();
   const title = $('newTitle').value.trim();
   if (!title || !me) return;
   const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   await db.doc('videos/' + id).set({ title, addedBy: me, createdAt: Date.now() });
-  await saveOrder([...orderFor(me), id]);
   $('newTitle').value = '';
 });
-
-// Démarrage
-if (me) {
-  setName(me);
-} else {
-  $('setup').hidden = false;
-  $('addForm').querySelector('button').disabled = true;
-  $('newTitle').disabled = true;
-  $('status').textContent = 'Indique ton prénom pour commencer.';
-}
 </script>
 </body>
 </html>
