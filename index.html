@@ -87,7 +87,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .item .title{flex:1 1 calc(100% - 90px)}
 .item .title~.who{margin-left:auto}
 .mini{padding:5px 12px}
-.item .conf{order:5;width:100%;padding-left:78px}
 }
 .name{margin-right:7px}
 .stars{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
@@ -97,13 +96,33 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .rays{transform-box:view-box;transform-origin:center;animation:turn 24s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.rays{animation:none}}
-.medals .legend-tag{color:#9a6a08;font-weight:600}
-@media (prefers-color-scheme:dark){.medals .legend-tag{color:#f0c75e}}
-.conf{width:175px;font-size:12px;color:var(--muted);line-height:1.35}
-.conf b{display:block;color:var(--ink);font-weight:600}
-.conf .meter{display:block;height:4px;border-radius:2px;background:var(--line);margin:3px 0;overflow:hidden}
-.conf .meter i{display:block;height:100%;background:var(--accent)}
-#view-general .avg{min-width:70px;text-align:right}
+.brow .legend-tag{color:#9a6a08;font-weight:600}
+@media (prefers-color-scheme:dark){.brow .legend-tag{color:#f0c75e}}
+.conf{width:112px;text-align:center;font-size:12px;color:var(--muted);line-height:1.2}
+.pct{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;color:hsl(var(--h) 92% var(--l,36%))}
+.conf .pct{display:block}
+.pct.none{color:var(--muted)}
+@media (prefers-color-scheme:dark){.pct{--l:56%}}
+.pts{border:none;background:none;padding:4px 0;font-variant-numeric:tabular-nums;color:inherit;font-size:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;cursor:help}
+.pts::after{content:'i';font:italic 700 10px/14px Georgia,serif;width:14px;height:14px;border-radius:50%;text-align:center;background:var(--line);color:var(--ink)}
+.facts .pts{font-weight:700}
+#calc{position:fixed;inset:auto;margin:0;width:min(330px,calc(100vw - 16px));padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:14px}
+#calc h4{margin:0 0 10px;font-size:15px}
+#calc .line{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+#calc .line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#calc small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+#calc .sum{font-size:16px;font-weight:700;border-top:2px solid var(--ink);padding-bottom:0}
+.gain{color:var(--up)} .loss{color:var(--down)}
+.dtabs{margin:0 0 16px}
+.brow{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 0;border-bottom:1px solid var(--line)}
+.brow .ico{width:56px;display:flex;justify-content:center;flex:none}
+.brow .txt{flex:1;min-width:0}
+.brow small{display:block;color:var(--muted);font-size:12px}
+.brow .plus{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.brow.off .ico{opacity:.25;filter:grayscale(1)} .brow.off .txt{color:var(--muted)}
+.brow.total{font-weight:700;border-bottom:none}
+.dname .stars{margin-left:2px}
+#view-general .avg{min-width:80px;text-align:right}
 .badgecell{display:flex;align-items:center;gap:8px}
 .rename{display:flex;gap:8px;flex:1;flex-wrap:wrap}
 .rename input{flex:1 1 200px;min-width:0}
@@ -121,9 +140,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .slot{border-style:dashed;color:var(--muted);font-size:13px;background:none}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;font-weight:600}
-.medals{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 14px}
-.medals div{display:flex;gap:9px;align-items:center;font-size:13px}
-.medals small{display:block;color:var(--muted);font-size:12px}
 dialog h3{font-size:15px;margin:16px 0 8px}
 #warn{color:var(--err);font-size:13px;margin:0 0 14px}
 </style>
@@ -184,6 +200,7 @@ dialog h3{font-size:15px;margin:16px 0 8px}
   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#d9a53a"/><stop offset=".6" stop-color="#8f6212"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
   <radialGradient id="night" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#3b3a4d"/><stop offset="1" stop-color="#14131c"/></radialGradient>
 </defs></svg>
+<div id="calc" popover="manual" role="tooltip"></div>
 <dialog id="detail" aria-labelledby="dTitle"></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -252,6 +269,7 @@ let mode = 'base';      // classement général affiché : base, avg ou badges
 let badgeTab = 'originalite';
 let badgeKey = '';      // évite de redessiner le menu des badges pendant qu'on s'en sert
 let source = 'base';     // classement affiché dans les stats
+let detailTab = 'stats'; // onglet de la fiche : stats ou badges
 let renaming = false;   // champ « Renommer » ouvert dans la fiche
 let openId = null;      // titre ouvert dans la fiche
 
@@ -634,6 +652,7 @@ const fill = (node, kids, empty) => node.replaceChildren(...(kids.length ? kids 
 
 function render() {
   if (!me || dragging) return;
+  hideCalc();
   if (!isReady()) {
     for (const k of ['pool', 'badges', 'mine', 'view-general', 'view-other']) $(k).replaceChildren(note('Chargement…'));
     showTab();
@@ -708,30 +727,74 @@ function renderBadges() {
 const num = (x, min = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: min, maximumFractionDigits: 2 });
 const plural = (n, word) => n + ' ' + word + (n > 1 ? 's' : '');
 const MODES = {
-  base: { label: 'Classement de base', hint: 'Points = place moyenne × confiance, plus ' + num(POINTS_PAR_BADGE) + ' point par badge (' + num(POINTS_LEGENDAIRE) + ' si vous le donnez tous les deux). Clique sur un titre pour voir le calcul.',
-    value: r => num(r.pts, 1) + ' pts' },
+  base: { label: 'Classement de base', hint: 'Points = place moyenne × confiance, plus ' + num(POINTS_PAR_BADGE) + ' point par badge (' + num(POINTS_LEGENDAIRE) + ' si vous le donnez tous les deux). Passe sur les points pour voir le calcul.',
+  },
   avg: { label: 'Classement moyen', hint: 'Moyenne simple de vos deux positions : le plus petit chiffre gagne.', value: r => num(r.avg, 1) },
   badges: { label: 'Par badges', hint: 'Nombre total de badges reçus. À égalité, le classement de base départage.', value: r => plural(r.badges, 'badge') }
 };
 
-// Niveau de confiance en clair : à quel point vos deux positions se ressemblent
-function confEl(r) {
-  const other = USERS[Object.keys(USERS).find(u => !listOf(u).includes(r.id))];
-  if (r.n < 2) return el('span', { className: 'conf' }, [el('b', { textContent: 'Avis incomplet' }), 'Pas encore classé par ' + other.label]);
-  const pct = Math.round(r.conf * 100);
-  const level = !r.gap ? 'totale' : pct >= 85 ? 'forte' : pct >= 60 ? 'moyenne' : 'faible';
-  const bar = el('i');
-  bar.style.width = pct + '%';
-  return el('span', { className: 'conf', title: 'Plus vos deux positions sont proches, plus la confiance est haute' }, [
-    el('b', { textContent: 'Confiance ' + level + ' · ' + pct + ' %' }), el('span', { className: 'meter' }, [bar]),
-    r.gap ? plural(r.gap, 'place') + " d'écart entre vous" : 'Même place chez vous deux']);
+// Confiance : pourcentage du rouge (0 %) au vert (100 %) en passant par le jaune (50 %)
+function pctEl(r) {
+  if (!r || r.n < 2) return el('span', { className: 'pct none', textContent: '–' });
+  const n = el('span', { className: 'pct', textContent: Math.round(r.conf * 100) + ' %' });
+  n.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, r.conf)) * 120));
+  return n;
 }
+const missing = id => USERS[Object.keys(USERS).find(u => !listOf(u).includes(id))].label;
+const gapText = r => r.n < 2 ? 'pas classé par ' + missing(r.id) : r.gap ? plural(r.gap, 'place') + " d'écart" : 'même place';
+const confEl = r => el('span', { className: 'conf', title: 'Confiance : plus vos deux positions sont proches, plus elle est haute' }, [pctEl(r), gapText(r)]);
+
+// ---------- Infobulle : calcul des points ----------
+const ord = n => n === 1 ? '1er' : n + 'e';
+const round2 = x => Math.round(x * 100) / 100;
+const signed = x => (x < 0 ? '−' : '+') + num(Math.abs(x));
+
+function calcContent(r) {
+  const start = round2(r.N + 1 - r.avg), bonus = round2(r.bonus), total = round2(r.pts);
+  const loss = round2(total - start - bonus);
+  const places = Object.keys(USERS).map(u => [USERS[u].label, listOf(u).indexOf(r.id) + 1]).filter(x => x[1]);
+  const line = (title, text, value, cls = '') => el('div', { className: 'line' }, [
+    el('span', {}, [title, el('small', { textContent: text })]), el('b', { className: cls, textContent: value })]);
+  return [
+    el('h4', { textContent: videos[r.id].title }),
+    line('Place moyenne', places.map(([n, p]) => ord(p) + ' chez ' + n).join(', ') + '. Le 1er reçoit ' + r.N + ' pts, puis 1 de moins par place.', num(start)),
+    r.n < 2 ? line('Confiance', 'Pas encore calculée : ' + missing(r.id) + " n'a pas classé ce titre.", '0')
+      : line('Confiance ' + Math.round(r.conf * 100) + ' %', r.gap ? plural(r.gap, 'place') + " d'écart entre vous : le titre garde " + Math.round(r.conf * 100) + ' % de ses points.' : "Vous êtes d'accord : aucun point perdu.",
+        loss ? signed(loss) : '0', loss ? 'loss' : ''),
+    line(plural(r.badges, 'badge'), !r.badges ? 'Aucun badge reçu.' : r.duo ? 'Dont ' + plural(r.duo, 'légendaire') + ', à ' + num(POINTS_LEGENDAIRE) + " pt l'étoile." : num(POINTS_PAR_BADGE) + ' pt par badge.',
+      bonus ? signed(bonus) : '0', bonus ? 'gain' : ''),
+    el('div', { className: 'line sum' }, ['Total', el('b', { textContent: num(total, 1) + ' pts' })])
+  ];
+}
+
+const calcOpen = () => $('calc').matches(':popover-open');
+function hideCalc() { if (calcOpen()) $('calc').hidePopover(); }
+function showCalc(anchor, r) {
+  const box = $('calc');
+  box.replaceChildren(...calcContent(r));
+  if (!calcOpen()) box.showPopover();
+  const a = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(innerWidth - w - 8, a.left < innerWidth / 2 ? a.left : a.right - w)) + 'px';
+  box.style.top = (a.bottom + h + 14 < innerHeight ? a.bottom + 6 : Math.max(8, a.top - h - 6)) + 'px';
+}
+function ptsEl(r) {
+  const b = el('button', { type: 'button', className: 'pts', textContent: num(r.pts, 1) + ' pts' });
+  b.setAttribute('aria-describedby', 'calc');
+  b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calcOpen()) showCalc(b, r); });
+  b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCalc(); });
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) showCalc(b, r); });
+  b.addEventListener('blur', hideCalc);
+  b.addEventListener('click', () => showCalc(b, r));
+  return b;
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pts')) hideCalc(); });
+document.addEventListener('scroll', hideCalc, true);
 
 function rankRow(r, i, before, m, conf) {
   return el('div', { className: 'item' }, [
     posEl(i + 1), moveEl(r.id, i, before), nameEl(r.id), whoEl(r.id),
     ...(conf ? [confEl(conf)] : r.n === 1 ? [el('span', { className: 'count', textContent: '1 seule liste' })] : []),
-    el('span', { className: 'avg', textContent: MODES[m].value(r) })
+    el('span', { className: 'avg' }, [m === 'base' ? ptsEl(r) : MODES[m].value(r)])
   ]);
 }
 
@@ -748,7 +811,7 @@ function renderGeneral(all) {
     ...(list.length ? list.map((r, i) => rankRow(r, i, before, mode, byId.get(r.id))) : [note(mode === 'badges' ? 'Aucun badge attribué.' : "Rien de classé pour l'instant.")]));
 }
 
-const facts = pairs => el('div', { className: 'facts' }, pairs.map(([k, v]) => el('div', {}, [el('b', { textContent: v }), k])));
+const facts = pairs => el('div', { className: 'facts' }, pairs.map(([k, v]) => el('div', {}, [el('b', {}, [v]), k])));
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
 function renderCreators(base) {
@@ -873,10 +936,11 @@ const table = (heads, rows) => el('table', {}, [
 function openDetail(id) {
   openId = id;
   renaming = false;
+  detailTab = 'stats';
   if (!$('detail').open) $('detail').showModal();
   renderDetail();
 }
-$('detail').addEventListener('close', () => { openId = null; renaming = false; });
+$('detail').addEventListener('close', () => { openId = null; renaming = false; hideCalc(); });
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
 
 // Seul le nom change : classements, badges et stats sont liés à l'identifiant du titre
@@ -897,7 +961,30 @@ function startRename(id, head) {
   input.select();
 }
 
+// Onglet Badges de la fiche : les 5 badges, qui les a donnés, les points gagnés et l'historique
+function badgeTabContent(id, count, ranked) {
+  const rows = BADGE_KEYS.map(b => {
+    const by = holders(b, id), duo = by.length > 1;
+    return el('div', { className: 'brow' + (by.length ? '' : ' off') }, [
+      el('span', { className: 'ico' }, [star(b, duo ? 56 : 44, true, duo)]),
+      el('span', { className: 'txt' }, [BADGES[b].label,
+        ...(duo ? [el('small', { className: 'legend-tag', textContent: 'Légendaire' })] : []),
+        el('small', { textContent: by.length ? 'Attribué par ' + by.map(u => USERS[u].label).join(' et ') : 'Pas attribué' })]),
+      el('span', { className: 'plus' + (by.length ? ' gain' : ''), textContent: by.length ? '+' + num(duo ? POINTS_LEGENDAIRE : POINTS_PAR_BADGE) : '–' })
+    ]);
+  });
+  rows.push(el('div', { className: 'brow total' }, [
+    el('span', { className: 'txt' }, ['Total ajouté', ...(count.n && !ranked ? [el('small', { textContent: 'Compté dès que le titre sera classé.' })] : [])]),
+    el('span', { className: 'plus' + (count.pts ? ' gain' : ''), textContent: (count.pts ? '+' : '') + num(count.pts) + (count.pts >= 2 ? ' pts' : ' pt') })
+  ]));
+  const log = Object.keys(USERS).flatMap(u => (badgeLogs[u] || []).filter(l => l.v === id && BADGES[l.b]).map(l => ({ ...l, u }))).sort((a, b) => b.at - a.at);
+  return [...rows, el('h3', { textContent: 'Historique des badges' }), log.length
+    ? table(['Date', 'Badge', 'Par', ''], log.map(l => [fmtFull(l.at), el('span', { className: 'badgecell' }, [star(l.b, 28, true), BADGES[l.b].label]), USERS[l.u].label, l.on ? 'Attribué' : 'Retiré']))
+    : note('Aucun badge pour le moment.')];
+}
+
 function renderDetail() {
+  hideCalc();
   const id = openId, v = videos[id];
   const names = { base: 'Classement de base', theo: 'Liste de Théo', loic: 'Liste de Loïc' };
   const colors = { base: 'var(--s1)', ...CREATOR_COLOR };
@@ -906,29 +993,34 @@ function renderDetail() {
   const ranks = states.map(s => rankIn(s, 'base', id)).filter(Boolean);
   const top = timeAtTop('base')[id];
   const chart = el('div', { className: 'chart' });
-  const head = el('div', { className: 'dname' }, [el('h2', { id: 'dTitle', textContent: v.title }),
+  const head = el('div', { className: 'dname' }, [el('h2', { id: 'dTitle', textContent: v.title }), starsEl(id),
     el('button', { type: 'button', className: 'mini', id: 'rename', textContent: 'Renommer', onclick: () => startRename(id, head) })]);
+  const r = baseRanking([listOf('theo'), listOf('loic')], countBadges(given)).find(x => x.id === id);
+  const count = countBadges(given)[id] || { n: 0, pts: 0 };
+  const tabs = el('div', { className: 'tabs dtabs' }, [['stats', 'Stats'], ['badges', 'Badges (' + count.n + ')']].map(([t, textContent]) => {
+    const b = el('button', { type: 'button', id: 'dtab-' + t, textContent, onclick: () => { detailTab = t; renaming = false; renderDetail(); $('dtab-' + t).focus(); } });
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(t === detailTab));
+    return b;
+  }));
+  tabs.setAttribute('role', 'tablist');
   const kids = [
     el('div', { className: 'dhead' }, [head, btn('✕', 'Fermer', () => $('detail').close())]),
     el('p', { className: 'hint' }, ['Créateur : ', whoEl(id), v.createdAt ? ' · Ajouté le ' + fmtDay(v.createdAt) : '']),
-    facts([['Classement de base', nowIn('base')], ['Classement moyen', nowIn('avg')],
-      ['Chez Théo', nowIn('theo')], ['Chez Loïc', nowIn('loic')],
-      ['Meilleure place', ranks.length ? 'n° ' + Math.min(...ranks) : '–'],
-      ['Pire place', ranks.length ? 'n° ' + Math.max(...ranks) : '–'],
-      ['Temps en n° 1', top ? duration(top) : '–']])
+    tabs
   ];
-  const r = baseRanking([listOf('theo'), listOf('loic')], countBadges(given)).find(x => x.id === id);
-  if (r) kids.push(el('p', { className: 'hint', textContent:
-    num(r.pts, 1) + ' points = ' + num(r.N + 1 - r.avg) + ' (place moyenne ' + num(r.avg) + ' sur ' + r.N + ') × ' + num(r.conf) +
-    ' (confiance, ' + (r.n > 1 ? 'écart de ' + plural(r.gap, 'place') : 'une seule liste') + ') + ' + num(r.bonus) + ' (' + plural(r.badges, 'badge') + (r.duo ? ', dont ' + plural(r.duo, 'étoile') + ' légendaire' + (r.duo > 1 ? 's' : '') : '') + ')' }));
-
-  const won = BADGE_KEYS.filter(b => holders(b, id).length);
-  if (won.length) kids.push(el('div', { className: 'medals' }, won.map(b => {
-    const by = holders(b, id), duo = by.length > 1;
-    return el('div', {}, [star(b, duo ? 60 : 46, true, duo), el('span', {}, [BADGES[b].label,
-      ...(duo ? [el('small', { className: 'legend-tag', textContent: 'Légendaire' })] : []),
-      el('small', { textContent: 'par ' + by.map(u => USERS[u].label).join(' et ') })])]);
-  })));
+  if (detailTab === 'badges') {
+    $('detail').replaceChildren(...kids, ...badgeTabContent(id, count, !!r));
+    return;
+  }
+  kids.push(facts([
+    ['Points', r ? ptsEl(r) : '–'],
+    ['Classement de base', nowIn('base')], ['Classement moyen', nowIn('avg')],
+    ['Chez Théo', nowIn('theo')], ['Chez Loïc', nowIn('loic')],
+    [r ? 'Confiance, ' + gapText(r) : 'Confiance', pctEl(r)],
+    ['Meilleure place', ranks.length ? 'n° ' + Math.min(...ranks) : '–'],
+    ['Pire place', ranks.length ? 'n° ' + Math.max(...ranks) : '–'],
+    ['Temps en n° 1', top ? duration(top) : '–']]));
 
   const series = ['base', 'theo', 'loic'].map(src => ({ name: names[src], color: colors[src], ranks: states.map(s => rankIn(s, src, id)) }))
     .filter(s => s.ranks.some(Boolean));
@@ -944,10 +1036,6 @@ function renderDetail() {
     details.open = !!$('detail').querySelector('details[open]');
     kids.push(el('div', { className: 'legend' }, series.map(s => el('span', {}, [dot(s.color), s.name]))), chart, details);
   } else kids.push(note("Pas encore classé, donc pas encore de courbe."));
-  const log = Object.keys(USERS).flatMap(u => (badgeLogs[u] || []).filter(l => l.v === id && BADGES[l.b]).map(l => ({ ...l, u }))).sort((a, b) => b.at - a.at);
-  kids.push(el('h3', { textContent: 'Historique des badges' }), log.length
-    ? table(['Date', 'Badge', 'Par', ''], log.map(l => [fmtFull(l.at), el('span', { className: 'badgecell' }, [star(l.b, 28, true), BADGES[l.b].label]), USERS[l.u].label, l.on ? 'Attribué' : 'Retiré']))
-    : note('Aucun badge pour le moment.'));
   $('detail').replaceChildren(...kids);
   if (series.length) lineChart(chart, { maxRank: Math.max(3, ...series.flatMap(s => s.ranks.filter(Boolean))), series });
 }
