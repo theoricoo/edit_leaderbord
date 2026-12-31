@@ -22,7 +22,7 @@ button{font:inherit;border:1px solid var(--line);background:var(--card);color:va
 button:disabled{opacity:.35;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:10px 16px}
 button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:0}
-.grid{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:1fr 1.05fr 1.4fr;gap:16px;align-items:start}
 @media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
 .panel h2{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -44,8 +44,8 @@ button.link{border:none;background:none;color:var(--muted);text-decoration:under
 .grid>*,.two>*{min-width:0}
 .add{flex-wrap:wrap}
 .add input{flex:1 1 220px}
-.title.click{cursor:pointer}
-.title.click:hover{text-decoration:underline}
+.click{cursor:pointer}
+.click:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .move{min-width:34px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
 .move.up{color:var(--up)} .move.down{color:var(--down)}
@@ -88,6 +88,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .item .title~.who{margin-left:auto}
 .mini{padding:5px 12px}
 }
+.name{margin-right:7px}
+.stars{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:-3px}
+.stars span{display:inline-flex;align-items:center;font-size:11px;font-weight:600;color:var(--muted)}
+.star{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.btabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.btabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btabs button[aria-selected=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;color:var(--ink)}
+.award{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.award svg{flex:none}
+.award h3{margin:0;font-size:17px}
+.award p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.count3{font-size:13px;font-weight:600;margin:0 0 8px}
+.give{display:flex;gap:8px;margin-top:10px}
+.give select{flex:1;min-width:0}
+.slot{border-style:dashed;color:var(--muted);font-size:13px;background:none}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;font-weight:600}
+.medals{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.medals div{display:flex;gap:9px;align-items:center;font-size:13px}
+.medals small{display:block;color:var(--muted);font-size:12px}
+dialog h3{font-size:15px;margin:16px 0 8px}
 #warn{color:var(--err);font-size:13px;margin:0 0 14px}
 </style>
 </head>
@@ -126,21 +147,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
   <div class="grid">
     <section class="panel"><h2 id="hPool">À évaluer</h2><div class="drop" id="pool"></div></section>
+    <section class="panel"><h2 id="hBadges">Badges</h2><div id="badges"></div></section>
     <section class="panel"><h2 id="hMine">Ma liste</h2><div class="drop" id="mine"></div></section>
-    <section class="panel"><h2 id="hTheirs">Liste de l'autre</h2><div id="theirs"></div></section>
   </div>
 
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-avg" aria-controls="view-avg"></button>
+    <button type="button" role="tab" id="tab-general" aria-controls="view-general"></button>
     <button type="button" role="tab" id="tab-creators" aria-controls="view-creators">Par créateur</button>
+    <button type="button" role="tab" id="tab-other" aria-controls="view-other"></button>
     <button type="button" role="tab" id="tab-stats" aria-controls="view-stats">Stats</button>
   </div>
-  <section class="panel" role="tabpanel" id="view-avg" aria-labelledby="tab-avg"></section>
+  <section class="panel" role="tabpanel" id="view-general" aria-labelledby="tab-general"></section>
   <section class="two" role="tabpanel" id="view-creators" aria-labelledby="tab-creators"></section>
+  <section class="panel" role="tabpanel" id="view-other" aria-labelledby="tab-other"></section>
   <section class="panel" role="tabpanel" id="view-stats" aria-labelledby="tab-stats"></section>
 </section>
 </main>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#d9a53a"/><stop offset=".6" stop-color="#8f6212"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
+  <radialGradient id="night" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#3b3a4d"/><stop offset="1" stop-color="#14131c"/></radialGradient>
+</defs></svg>
 <dialog id="detail" aria-labelledby="dTitle"></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -177,26 +204,44 @@ const note = text => el('p', { className: 'empty', textContent: text });
 
 // Des modifs espacées de moins de 10 min comptent comme une seule modification
 const SESSION_MS = 10 * 60 * 1000;
+// Réglages du classement de base
+const POINTS_PAR_BADGE = 0.5;
+const FORCE_CONFIANCE = 1;   // 1 = formule complète, 0.5 = effet deux fois plus léger, 0 = désactivé
+const MAX_PAR_BADGE = 3;     // nombre de titres par badge et par personne
+
+const BADGES = {
+  originalite: { label: 'Originalité', of: "d'originalité", desc: "L'edit est très loufoque", light: '#b79bff', dark: '#5a33c4' },
+  difficulte: { label: 'Difficulté', of: 'de difficulté', desc: "Le sujet tiré rend l'edit difficile", light: '#ff8f85', dark: '#b01f2b' },
+  nouveaute: { label: 'Nouveauté', of: 'de nouveauté', desc: 'Beaucoup de nouveaux concepts', light: '#83c8ff', dark: '#155fb5' },
+  storytelling: { label: 'Storytelling', of: 'de storytelling', desc: "On a l'impression qu'il y a une vraie histoire", light: '#ffdc80', dark: '#b87c0a' },
+  technique: { label: 'Technique', of: 'de technique', desc: 'Récompense la technique de montage', light: '#74e3b4', dark: '#0b7852' }
+};
+const BADGE_KEYS = Object.keys(BADGES);
 const CREATOR_COLOR = { theo: 'var(--s2)', loic: 'var(--s3)' };
 
 let me = null;          // 'theo' ou 'loic'
 let videos = {};        // id -> {title, creator, addedBy, createdAt}
 let rankings = {};      // 'theo' | 'loic' -> [id, ...] (meilleur en premier)
 let history = [];       // [{id, user, order, at}] : une entrée par modification
+let badgeLogs = {};     // 'theo' | 'loic' -> [{b: badge, v: titre, on: attribué ou retiré, at}]
+let given = { theo: {}, loic: {} };  // badges actuels : given.theo.originalite = [ids]
 let ready = {};         // collections déjà reçues du serveur
-let historyBlocked = false;
+let historyBlocked = false, badgesBlocked = false;
 let states = [];        // état des classements après chaque modification
 let unsubs = [];
 let dragging = false;
-let tab = 'avg';
-let source = 'avg';     // classement affiché dans les stats
+let tab = 'general';
+let mode = 'base';      // classement général affiché : base, avg ou badges
+let badgeTab = 'originalite';
+let badgeKey = '';      // évite de redessiner le menu des badges pendant qu'on s'en sert
+let source = 'base';     // classement affiché dans les stats
 let openId = null;      // titre ouvert dans la fiche
 
 // ---------- Connexion ----------
 auth.onAuthStateChanged(user => {
   unsubs.forEach(f => f());
   unsubs = [];
-  videos = {}; rankings = {}; history = []; ready = {}; historyBlocked = false;
+  videos = {}; rankings = {}; history = []; badgeLogs = {}; ready = {}; badgeKey = ''; historyBlocked = badgesBlocked = false;
   $('warn').hidden = true;
   me = user ? Object.keys(USERS).find(k => USERS[k].email === user.email) || null : null;
   if (user && !me) { auth.signOut(); return; }
@@ -249,15 +294,18 @@ function startListeners() {
   const fail = err => warn('Erreur de lecture : ' + err.message);
   listen('videos', docs => { videos = {}; docs.forEach(d => videos[d.id] = d.data()); }, fail);
   listen('rankings', docs => { rankings = {}; docs.forEach(d => rankings[d.id] = d.data().order || []); }, fail);
-  listen('history', docs => { history = docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.at - b.at); }, () => {
-    historyBlocked = true;
-    ready.history = true;
-    warn("L'historique est bloqué : publie les nouvelles règles Firestore pour activer les flèches et les stats.");
+  const blocked = name => () => {
+    if (name === 'history') historyBlocked = true; else badgesBlocked = true;
+    ready[name] = true;
+    warn('Il manque les nouvelles règles Firestore : publie-les pour activer ' +
+      [historyBlocked && "l'historique", badgesBlocked && 'les badges'].filter(Boolean).join(' et ') + '.');
     render();
-  });
+  };
+  listen('history', docs => { history = docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.at - b.at); }, blocked('history'));
+  listen('badges', docs => { badgeLogs = {}; docs.forEach(d => badgeLogs[d.id] = d.data().log || []); }, blocked('badges'));
 }
 
-const isReady = () => ready.videos && ready.rankings && ready.history;
+const isReady = () => ready.videos && ready.rankings && ready.history && ready.badges;
 const existing = order => (order || []).filter(id => videos[id]);
 const listOf = u => existing(rankings[u]);
 const myOrder = () => listOf(me);
@@ -282,29 +330,78 @@ function averages(lists) {
     .sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title) || (a.id < b.id ? -1 : 1));
 }
 
-// Rejoue l'historique pour retrouver les trois classements après chaque modification
+// Nombre de badges par titre, les deux personnes confondues
+function countBadges(g) {
+  const n = {};
+  for (const u in g) for (const b in g[u]) g[u][b].forEach(id => n[id] = (n[id] || 0) + 1);
+  return n;
+}
+
+// Classement de base, en points (plus grand = mieux) :
+// (nombre de titres classés + 1 - position moyenne) x confiance + 0,5 par badge
+// confiance = 1 - écart entre les deux positions / nombre de titres classés
+function baseRanking(lists, count) {
+  const avg = averages(lists), N = avg.length;
+  const place = lists.map(l => new Map(l.map((id, i) => [id, i + 1])));
+  return avg.map(r => {
+    const pos = place.map(m => m.get(r.id)).filter(Boolean);
+    const gap = pos.length > 1 ? Math.abs(pos[0] - pos[1]) : 0;
+    const conf = 1 - FORCE_CONFIANCE * gap / N;
+    const badges = count[r.id] || 0;
+    return { ...r, N, gap, conf, badges, pts: (N + 1 - r.avg) * conf + badges * POINTS_PAR_BADGE };
+  }).sort((a, b) => b.pts - a.pts || a.avg - b.avg);  // tri stable : à égalité, l'ordre du classement moyen
+}
+
+// Classement par badges ; à égalité, le classement de base départage
+function badgeRanking(count, base) {
+  const place = new Map(base.map((r, i) => [r.id, i]));
+  const at = id => place.has(id) ? place.get(id) : Infinity;
+  return Object.keys(count).map(id => ({ id, badges: count[id] }))
+    .sort((a, b) => b.badges - a.badges || (at(a.id) === at(b.id) ? 0 : at(a.id) - at(b.id)) || videos[a.id].title.localeCompare(videos[b.id].title));
+}
+
+// Rejoue l'historique pour retrouver tous les classements après chaque modification
 function computeStates() {
-  let events = [...history];
+  const events = history.map(h => ({ ...h, rank: true }));
   for (const u of Object.keys(USERS)) {
     const own = historyOf(u);
     const now = rankings[u] || [];
     if (!own.length) {
-      if (listOf(u).length) events.push({ user: u, order: now, at: baselineAt(now) });
+      if (listOf(u).length) events.push({ user: u, order: now, at: baselineAt(now), rank: true, base: true });
     } else if (!same(existing(own[own.length - 1].order), listOf(u))) {
-      events.push({ user: u, order: now, at: Date.now() });
+      events.push({ user: u, order: now, at: Date.now(), rank: true });
     }
+    for (const l of badgeLogs[u] || []) if (videos[l.v] && BADGES[l.b]) events.push({ ...l, user: u });
   }
   events.sort((a, b) => a.at - b.at);
+
   const cur = { theo: [], loic: [] };
-  states = events.map(e => {
-    cur[e.user] = existing(e.order);
-    return { at: e.at, user: e.user, theo: cur.theo, loic: cur.loic, avg: averages([cur.theo, cur.loic]).map(r => r.id) };
+  given = { theo: {}, loic: {} };
+  states = [];
+  let group;
+  events.forEach((e, i) => {
+    if (e.rank) cur[e.user] = existing(e.order);
+    else {
+      const rest = (given[e.user][e.b] || []).filter(id => id !== e.v);
+      given[e.user][e.b] = e.on ? [...rest, e.v] : rest;
+    }
+    // Modifs rapprochées de la même personne : on ne garde que le résultat final
+    const prev = events[i - 1], next = events[i + 1];
+    const linked = (a, b) => a && b && a.user === b.user && !a.base && b.at - a.at <= SESSION_MS;
+    if (!linked(prev, e)) group = { rank: false, badge: false };
+    group[e.rank ? 'rank' : 'badge'] = true;
+    if (linked(e, next)) return;
+    const lists = [cur.theo, cur.loic], count = countBadges(given), base = baseRanking(lists, count);
+    states.push({
+      at: e.at, user: e.user, ...group, theo: cur.theo, loic: cur.loic,
+      base: base.map(r => r.id), avg: averages(lists).map(r => r.id), badges: badgeRanking(count, base).map(r => r.id)
+    });
   });
 }
 
 // Classement juste avant la dernière modification (null s'il n'y en a pas eu)
 function previous(src) {
-  const list = src === 'avg' ? states : states.filter(s => s.user === src);
+  const list = states.filter(s => src === 'base' || (src === 'badges' ? s.badge : s.rank && (src === 'avg' || s.user === src)));
   return list.length > 1 ? list[list.length - 2][src] : null;
 }
 
@@ -327,6 +424,13 @@ function saveMine(order) {
     }
     await batch.commit();
   });
+}
+
+function setBadge(b, v, on) {
+  const mine = given[me][b] || [];
+  if (!isReady() || badgesBlocked || mine.includes(v) === on || (on && mine.length >= MAX_PAR_BADGE)) return;
+  return write(() => db.doc('badges/' + me).set(
+    { log: firebase.firestore.FieldValue.arrayUnion({ b, v, on, at: Date.now() }) }, { merge: true }));
 }
 
 const CYCLE = { theo: 'loic', loic: 'theo' };
@@ -370,6 +474,48 @@ $('pool').addEventListener('drop', e => {
 
 // ---------- Éléments communs ----------
 const dot = color => { const d = el('i', { className: 'dot' }); if (color) d.style.background = color; return d; };
+// Étoile à facettes ; en grand, elle est sertie dans un médaillon doré
+function star(b, size, medal) {
+  const { light, dark } = BADGES[b];
+  const root = svg('svg', { viewBox: '0 0 24 24', width: size, height: size, class: 'star', 'aria-hidden': 'true' });
+  const k = medal ? 0.66 : 1.06, cy = medal ? 12.3 : 12.9;
+  if (medal) root.append(svg('circle', { cx: 12, cy: 12, r: 11.6, fill: 'url(#gold)' }), svg('circle', { cx: 12, cy: 12, r: 10, fill: 'url(#night)' }),
+    svg('circle', { cx: 12, cy: 12, r: 9.2, fill: 'none', stroke: 'url(#gold)', 'stroke-width': 0.35 }));
+  const pt = i => {
+    const r = (i % 2 ? 4.7 : 11) * k, a = (i * 36 - 90) * Math.PI / 180;
+    return (12 + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+  };
+  for (let i = 0; i < 10; i++) {
+    const color = i % 2 ? light : dark;
+    root.append(svg('path', { d: `M12 ${cy}L${pt(i)}L${pt((i + 1) % 10)}Z`, fill: color, stroke: color, 'stroke-width': 0.25, 'stroke-linejoin': 'round' }));
+  }
+  return root;
+}
+
+const holders = (b, id) => Object.keys(USERS).filter(u => (given[u][b] || []).includes(id));
+
+function starsEl(id) {
+  const box = el('span', { className: 'stars' });
+  for (const b of BADGE_KEYS) {
+    const by = holders(b, id);
+    if (!by.length) continue;
+    const text = 'Badge ' + BADGES[b].label + ' (' + by.map(u => USERS[u].label).join(' et ') + ')';
+    const n = el('span', { title: text }, [star(b, 17)]);
+    n.setAttribute('role', 'img');
+    n.setAttribute('aria-label', text);
+    if (by.length > 1) n.append('×2');
+    box.append(n);
+  }
+  return box;
+}
+
+// Nom du titre suivi de ses badges
+const nameEl = id => {
+  const t = titleEl(id);
+  t.className = 'name click';
+  return el('span', { className: 'title' }, [t, starsEl(id)]);
+};
+
 const posEl = n => el('span', { className: 'pos', textContent: String(n) });
 
 function titleEl(id) {
@@ -408,7 +554,7 @@ const btn = (text, title, onclick, disabled = false) => {
 // ---------- Listes ----------
 function poolRow(id) {
   const row = el('div', { className: 'item', draggable: true }, [
-    el('span', { className: 'grip', textContent: '⋮⋮' }), titleEl(id), whoEl(id),
+    el('span', { className: 'grip', textContent: '⋮⋮' }), nameEl(id), whoEl(id),
     el('span', { className: 'tools' }, [
       el('button', { type: 'button', className: 'mini', textContent: 'Classer', onclick: () => saveMine([...myOrder(), id]) }),
       btn('✕', 'Supprimer pour tout le monde', () => removeTitle(id))
@@ -425,7 +571,7 @@ function mineRow(id, i, list, before) {
     saveMine(o);
   };
   const row = el('div', { className: 'item', draggable: true }, [
-    el('span', { className: 'grip', textContent: '⋮⋮' }), posEl(i + 1), moveEl(id, i, before), titleEl(id), whoEl(id),
+    el('span', { className: 'grip', textContent: '⋮⋮' }), posEl(i + 1), moveEl(id, i, before), nameEl(id), whoEl(id),
     el('span', { className: 'tools' }, [
       btn('↑', 'Monter', () => move(i - 1), i === 0),
       btn('↓', 'Descendre', () => move(i + 1), i === list.length - 1),
@@ -448,7 +594,7 @@ const fill = (node, kids, empty) => node.replaceChildren(...(kids.length ? kids 
 function render() {
   if (!me || dragging) return;
   if (!isReady()) {
-    for (const k of ['pool', 'mine', 'theirs', 'view-avg']) $(k).replaceChildren(note('Chargement…'));
+    for (const k of ['pool', 'badges', 'mine', 'view-general', 'view-other']) $(k).replaceChildren(note('Chargement…'));
     showTab();
     return;
   }
@@ -462,39 +608,97 @@ function render() {
   $('hMine').textContent = 'Ma liste (' + mine.length + ')';
   fill($('mine'), mine.map((id, i) => mineRow(id, i, mine, mineBefore)), 'Glisse ici les titres de « À évaluer » pour les classer.');
 
+  renderBadges();
+
   const other = Object.keys(USERS).find(u => u !== me);
   const theirs = listOf(other), theirsBefore = previous(other);
-  $('hTheirs').textContent = 'Liste de ' + USERS[other].label + ' (' + theirs.length + ')';
-  fill($('theirs'), theirs.map((id, i) => el('div', { className: 'item' },
-    [posEl(i + 1), moveEl(id, i, theirsBefore), titleEl(id), whoEl(id)])), 'Pas encore de classement.');
+  $('tab-other').textContent = 'Liste de ' + USERS[other].label + ' (' + theirs.length + ')';
+  fill($('view-other'), theirs.map((id, i) => el('div', { className: 'item' },
+    [posEl(i + 1), moveEl(id, i, theirsBefore), nameEl(id), whoEl(id)])), 'Pas encore de classement.');
 
-  const avg = averages([listOf('theo'), listOf('loic')]);
-  $('tab-avg').textContent = 'Classement moyen (' + avg.length + ')';
-  renderAverage(avg);
-  renderCreators(avg);
+  const lists = [listOf('theo'), listOf('loic')], count = countBadges(given);
+  const base = baseRanking(lists, count);
+  $('tab-general').textContent = 'Classement général (' + base.length + ')';
+  renderGeneral({ base, avg: averages(lists), badges: badgeRanking(count, base) });
+  renderCreators(base);
   showTab();
   if (openId) videos[openId] ? renderDetail() : $('detail').close();
 }
 
-function avgRow(r, i, before) {
+// ---------- Badges ----------
+function renderBadges() {
+  const mine = given[me], total = BADGE_KEYS.reduce((n, b) => n + (mine[b] || []).length, 0);
+  $('hBadges').textContent = 'Badges (' + total + '/' + BADGE_KEYS.length * MAX_PAR_BADGE + ')';
+  const key = JSON.stringify([badgeTab, mine, badgesBlocked, Object.entries(videos).map(([id, v]) => [id, v.title])]);
+  if (key === badgeKey) return;
+  badgeKey = key;
+
+  const B = BADGES[badgeTab], ids = mine[badgeTab] || [];
+  const tabs = el('div', { className: 'btabs' }, BADGE_KEYS.map(b => {
+    const n = (mine[b] || []).length;
+    const t = el('button', { type: 'button', id: 'badge-' + b, title: BADGES[b].label,
+      onclick: () => { badgeTab = b; renderBadges(); $('badge-' + b).focus(); } }, [star(b, 24), n + '/' + MAX_PAR_BADGE]);
+    t.setAttribute('role', 'tab');
+    t.setAttribute('aria-selected', String(b === badgeTab));
+    t.setAttribute('aria-label', BADGES[b].label + ', ' + n + ' sur ' + MAX_PAR_BADGE);
+    return t;
+  }));
+  tabs.setAttribute('role', 'tablist');
+
+  const rows = ids.map(id => el('div', { className: 'item' }, [star(badgeTab, 18), titleEl(id), btn('✕', 'Retirer ce badge', () => setBadge(badgeTab, id, false))]));
+  for (let i = ids.length; i < MAX_PAR_BADGE; i++) rows.push(el('div', { className: 'item slot', textContent: 'Badge à attribuer' }));
+
+  const kids = [tabs,
+    el('div', { className: 'award' }, [star(badgeTab, 58, true), el('div', {}, [el('h3', { textContent: B.label }), el('p', { textContent: B.desc })])]),
+    el('p', { className: 'count3', textContent: ids.length + '/' + MAX_PAR_BADGE + ' badges ' + B.of + ' attribués' }), ...rows];
+  if (ids.length < MAX_PAR_BADGE) {
+    const free = Object.keys(videos).filter(id => !ids.includes(id)).sort((a, b) => videos[a].title.localeCompare(videos[b].title));
+    const select = el('select', { id: 'badgePick' }, [el('option', { value: '', textContent: 'Choisir un titre…' }),
+      ...free.map(id => el('option', { value: id, textContent: videos[id].title }))]);
+    select.setAttribute('aria-label', 'Titre qui reçoit le badge ' + B.label);
+    const go = el('button', { type: 'button', textContent: 'Attribuer', disabled: true, onclick: () => setBadge(badgeTab, select.value, true) });
+    select.onchange = () => { go.disabled = !select.value || badgesBlocked; };
+    kids.push(el('div', { className: 'give' }, [select, go]));
+  }
+  $('badges').replaceChildren(...kids);
+}
+
+// ---------- Classement général ----------
+const num = (x, min = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: min, maximumFractionDigits: 2 });
+const plural = (n, word) => n + ' ' + word + (n > 1 ? 's' : '');
+const MODES = {
+  base: { label: 'Classement de base', hint: 'Points = place moyenne × confiance, plus ' + num(POINTS_PAR_BADGE) + ' point par badge. Clique sur un titre pour voir le calcul.',
+    value: r => num(r.pts, 1) + ' pts' },
+  avg: { label: 'Classement moyen', hint: 'Moyenne simple de vos deux positions : le plus petit chiffre gagne.', value: r => num(r.avg, 1) },
+  badges: { label: 'Par badges', hint: 'Nombre total de badges reçus. À égalité, le classement de base départage.', value: r => plural(r.badges, 'badge') }
+};
+
+function rankRow(r, i, before, m) {
   return el('div', { className: 'item' }, [
-    posEl(i + 1), moveEl(r.id, i, before), titleEl(r.id), whoEl(r.id),
-    el('span', { className: 'count', textContent: r.n > 1 ? '2 listes' : '1 liste' }),
-    el('span', { className: 'avg', textContent: r.avg.toLocaleString('fr-FR', { minimumFractionDigits: 1 }), title: 'Position moyenne' })
+    posEl(i + 1), moveEl(r.id, i, before), nameEl(r.id), whoEl(r.id),
+    ...(r.n === 1 ? [el('span', { className: 'count', textContent: '1 seule liste' })] : []),
+    el('span', { className: 'avg', textContent: MODES[m].value(r) })
   ]);
 }
 
-function renderAverage(avg) {
-  const before = previous('avg');
-  fill($('view-avg'), avg.map((r, i) => avgRow(r, i, before)), "Rien de classé pour l'instant.");
+function renderGeneral(all) {
+  const before = previous(mode), list = all[mode];
+  $('view-general').replaceChildren(
+    el('div', { className: 'modes' }, Object.keys(MODES).map(m => {
+      const b = el('button', { type: 'button', id: 'mode-' + m, textContent: MODES[m].label, onclick: () => { mode = m; render(); $('mode-' + m).focus(); } });
+      b.setAttribute('aria-pressed', String(m === mode));
+      return b;
+    })),
+    el('p', { className: 'hint', textContent: MODES[mode].hint }),
+    ...(list.length ? list.map((r, i) => rankRow(r, i, before, mode)) : [note(mode === 'badges' ? 'Aucun badge attribué.' : "Rien de classé pour l'instant.")]));
 }
 
 const facts = pairs => el('div', { className: 'facts' }, pairs.map(([k, v]) => el('div', {}, [el('b', { textContent: v }), k])));
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
-function renderCreators(avg) {
-  const before = previous('avg'), top = timeAtTop('avg');
-  const ranked = avg.map((r, i) => ({ r, i }));
+function renderCreators(base) {
+  const before = previous('base'), top = timeAtTop('base');
+  const ranked = base.map((r, i) => ({ r, i }));
   const panels = Object.keys(USERS).map(u => {
     const own = ranked.filter(x => videos[x.r.id].creator === u);
     const led = own.reduce((t, x) => t + (top[x.r.id] || 0), 0);
@@ -504,8 +708,9 @@ function renderCreators(avg) {
         ['Place moyenne', mean(own.map(x => x.i + 1)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })],
         ['Meilleure place', String(own[0].i + 1)],
         ['Dans le top 10', String(own.filter(x => x.i < 10).length)],
+        ['Badges reçus', String(own.reduce((t, x) => t + x.r.badges, 0))],
         ['Temps en n° 1', led ? duration(led) : '–']
-      ]), ...own.map(x => avgRow(x.r, x.i, before))] : [note('Aucun titre classé.')])
+      ]), ...own.map(x => rankRow(x.r, x.i, before, 'base'))] : [note('Aucun titre classé.')])
     ]);
   });
   const unknown = ranked.filter(x => !USERS[videos[x.r.id].creator]);
@@ -513,7 +718,7 @@ function renderCreators(avg) {
     const p = el('section', { className: 'panel' }, [
       el('h2', { textContent: 'Créateur à préciser (' + unknown.length + ')' }),
       el('p', { className: 'hint', textContent: 'Clique sur « Qui ? » : une fois pour Théo, deux fois pour Loïc.' }),
-      ...unknown.map(x => avgRow(x.r, x.i, before))
+      ...unknown.map(x => rankRow(x.r, x.i, before, 'base'))
     ]);
     p.style.gridColumn = '1 / -1';
     panels.push(p);
@@ -522,7 +727,7 @@ function renderCreators(avg) {
 }
 
 // ---------- Onglets ----------
-const TABS = ['avg', 'creators', 'stats'];
+const TABS = ['general', 'creators', 'other', 'stats'];
 function showTab() {
   for (const t of TABS) {
     $('view-' + t).hidden = t !== tab;
@@ -560,13 +765,13 @@ function renderStats() {
     view.replaceChildren(note('Les stats apparaîtront dès le premier classement.'));
     return;
   }
-  const pick = el('select', { id: 'source' }, [['avg', 'Classement moyen'], ['theo', 'Liste de Théo'], ['loic', 'Liste de Loïc']]
+  const pick = el('select', { id: 'source' }, [['base', 'Classement de base'], ['avg', 'Classement moyen'], ['badges', 'Classement par badges'], ['theo', 'Liste de Théo'], ['loic', 'Liste de Loïc']]
     .map(([value, textContent]) => el('option', { value, textContent, selected: value === source })));
   pick.setAttribute('aria-label', 'Classement étudié');
   pick.onchange = () => { source = pick.value; renderStats(); $('source').focus(); };
 
   const now = states[states.length - 1][source];
-  if (!now.length) { view.replaceChildren(pick, note('Cette liste est vide.')); return; }
+  if (!now.length) { view.replaceChildren(pick, note('Ce classement est vide.')); return; }
 
   // La couleur suit le titre (ordre d'ajout), pas sa place
   const top5 = now.slice(0, 5);
@@ -620,36 +825,50 @@ $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('de
 
 function renderDetail() {
   const id = openId, v = videos[id];
-  const names = { avg: 'Classement moyen', theo: 'Liste de Théo', loic: 'Liste de Loïc' };
-  const colors = { avg: 'var(--s1)', ...CREATOR_COLOR };
+  const names = { base: 'Classement de base', theo: 'Liste de Théo', loic: 'Liste de Loïc' };
+  const colors = { base: 'var(--s1)', ...CREATOR_COLOR };
   const last = states[states.length - 1];
   const nowIn = src => { const r = last && rankIn(last, src, id); return r ? 'n° ' + r : '–'; };
-  const avgRanks = states.map(s => rankIn(s, 'avg', id)).filter(Boolean);
-  const top = timeAtTop('avg')[id];
+  const ranks = states.map(s => rankIn(s, 'base', id)).filter(Boolean);
+  const top = timeAtTop('base')[id];
   const chart = el('div', { className: 'chart' });
   const head = el('h2', { id: 'dTitle', textContent: v.title });
   const kids = [
     el('div', { className: 'dhead' }, [head, btn('✕', 'Fermer', () => $('detail').close())]),
     el('p', { className: 'hint' }, ['Créateur : ', whoEl(id), v.createdAt ? ' · Ajouté le ' + fmtDay(v.createdAt) : '']),
-    facts([['Classement moyen', nowIn('avg')], ['Chez Théo', nowIn('theo')], ['Chez Loïc', nowIn('loic')],
-      ['Meilleure place moyenne', avgRanks.length ? 'n° ' + Math.min(...avgRanks) : '–'],
-      ['Pire place moyenne', avgRanks.length ? 'n° ' + Math.max(...avgRanks) : '–'],
+    facts([['Classement de base', nowIn('base')], ['Classement moyen', nowIn('avg')],
+      ['Chez Théo', nowIn('theo')], ['Chez Loïc', nowIn('loic')],
+      ['Meilleure place', ranks.length ? 'n° ' + Math.min(...ranks) : '–'],
+      ['Pire place', ranks.length ? 'n° ' + Math.max(...ranks) : '–'],
       ['Temps en n° 1', top ? duration(top) : '–']])
   ];
-  const series = ['avg', 'theo', 'loic'].map(src => ({ name: names[src], color: colors[src], ranks: states.map(s => rankIn(s, src, id)) }))
+  const r = baseRanking([listOf('theo'), listOf('loic')], countBadges(given)).find(x => x.id === id);
+  if (r) kids.push(el('p', { className: 'hint', textContent:
+    num(r.pts, 1) + ' points = ' + num(r.N + 1 - r.avg) + ' (place moyenne ' + num(r.avg) + ' sur ' + r.N + ') × ' + num(r.conf) +
+    ' (confiance, ' + (r.n > 1 ? 'écart de ' + plural(r.gap, 'place') : 'une seule liste') + ') + ' + num(r.badges * POINTS_PAR_BADGE) + ' (' + plural(r.badges, 'badge') + ')' }));
+
+  const won = BADGE_KEYS.filter(b => holders(b, id).length);
+  if (won.length) kids.push(el('div', { className: 'medals' }, won.map(b => el('div', {}, [star(b, 46, true),
+    el('span', {}, [BADGES[b].label, el('small', { textContent: 'par ' + holders(b, id).map(u => USERS[u].label).join(' et ') })])]))));
+
+  const series = ['base', 'theo', 'loic'].map(src => ({ name: names[src], color: colors[src], ranks: states.map(s => rankIn(s, src, id)) }))
     .filter(s => s.ranks.some(Boolean));
   if (series.length) {
     const rows = [];
     states.forEach((s, i) => {
-      const r = ['avg', 'theo', 'loic'].map(src => rankIn(s, src, id));
-      const p = i ? ['avg', 'theo', 'loic'].map(src => rankIn(states[i - 1], src, id)) : [null, null, null];
+      const r = ['base', 'theo', 'loic'].map(src => rankIn(s, src, id));
+      const p = i ? ['base', 'theo', 'loic'].map(src => rankIn(states[i - 1], src, id)) : [null, null, null];
       if (!same(r, p)) rows.push([fmtFull(s.at), ...r.map(x => x ? String(x) : '–')]);
     });
     const details = el('details', {}, [el('summary', { textContent: 'Voir tous ses changements de place' }),
-      table(['Date', 'Moyen', 'Théo', 'Loïc'], rows.reverse())]);
+      table(['Date', 'Base', 'Théo', 'Loïc'], rows.reverse())]);
     details.open = !!$('detail').querySelector('details[open]');
     kids.push(el('div', { className: 'legend' }, series.map(s => el('span', {}, [dot(s.color), s.name]))), chart, details);
   } else kids.push(note("Pas encore classé, donc pas encore de courbe."));
+  const log = Object.keys(USERS).flatMap(u => (badgeLogs[u] || []).filter(l => l.v === id && BADGES[l.b]).map(l => ({ ...l, u }))).sort((a, b) => b.at - a.at);
+  kids.push(el('h3', { textContent: 'Historique des badges' }), log.length
+    ? table(['Date', 'Badge', 'Par', ''], log.map(l => [fmtFull(l.at), BADGES[l.b].label, USERS[l.u].label, l.on ? 'Attribué' : 'Retiré']))
+    : note('Aucun badge pour le moment.'));
   $('detail').replaceChildren(...kids);
   if (series.length) lineChart(chart, { maxRank: Math.max(3, ...series.flatMap(s => s.ranks.filter(Boolean))), series });
 }
