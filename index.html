@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classement vidéos à deux</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#77756e;--line:#e4e2dc;--accent:#3b6fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b19;--card:#262623;--ink:#ecebe6;--muted:#9c9a92;--line:#3a3a36;--accent:#7aa3f0}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:13px}
+.add{display:flex;gap:8px;margin-bottom:20px}
+.add input,#setup input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:10px 16px}
+button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:0}
+.grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
+.panel h2{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.item{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg)}
+.item.over{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.item.dragging{opacity:.4}
+.pos{min-width:24px;text-align:center;font-weight:700;color:var(--muted)}
+.title{flex:1;min-width:0;word-break:break-word}
+.grip{cursor:grab;color:var(--muted);user-select:none;padding:0 2px}
+.avg{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+.mini{padding:2px 8px;font-size:12px}
+.empty{color:var(--muted);font-style:italic;font-size:13px;margin:4px 0}
+.tools{display:flex;gap:4px}
+#setup{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#setup .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:360px;width:100%}
+#setup p{margin:0 0 12px}
+#setup form{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Notre classement</h1>
+  <button class="link" id="changeName" type="button">Changer de nom</button>
+</header>
+<p class="sub" id="status">Connexion…</p>
+
+<form class="add" id="addForm">
+  <input id="newTitle" placeholder="Ajouter une vidéo (titre ou lien)" maxlength="200" autocomplete="off">
+  <button class="primary" type="submit">Ajouter</button>
+</form>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Ma liste (glisse pour réordonner)</h2>
+    <div id="mine"></div>
+  </section>
+  <section class="panel">
+    <h2>Liste de l'autre</h2>
+    <div id="theirs"></div>
+  </section>
+  <section class="panel">
+    <h2>Classement moyen</h2>
+    <div id="avg"></div>
+  </section>
+</div>
+</main>
+
+<div id="setup" hidden>
+  <div class="box">
+    <p><strong>Qui es-tu ?</strong><br><span style="color:var(--muted);font-size:13px">Ton prénom sert à retrouver ta liste. Pour toi et ton pote, choisissez des prénoms différents.</span></p>
+    <form id="setupForm">
+      <input id="nameInput" placeholder="Ton prénom" maxlength="30" autocomplete="off" required>
+      <button class="primary" type="submit">OK</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Configuration du projet Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyA91aHQ8M7yjVqky-XxGY3aOPoUCxpuT4c",
+  authDomain: "edit-leaderbord.firebaseapp.com",
+  projectId: "edit-leaderbord",
+  storageBucket: "edit-leaderbord.firebasestorage.app",
+  messagingSenderId: "845365221045",
+  appId: "1:845365221045:web:79cdf1da7749ddd03a50fc"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  for (const k of kids) n.append(k);
+  return n;
+};
+
+const NAME_KEY = 'classement-me';
+let me = localStorage.getItem(NAME_KEY) || null;
+let videos = {};    // id -> {title, addedBy, createdAt}
+let rankings = {};  // prénom -> [videoId, ...] (meilleur en premier)
+let dragFrom = null;
+
+function setName(name) {
+  me = name.trim().toLowerCase();
+  localStorage.setItem(NAME_KEY, me);
+  $('setup').hidden = true;
+  $('status').textContent = 'Connecté en tant que ' + name.trim() + '.';
+  $('addForm').querySelector('button').disabled = false;
+  $('newTitle').disabled = false;
+  render();
+}
+
+$('setupForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('nameInput').value.trim();
+  if (v) setName(v);
+});
+
+$('changeName').addEventListener('click', () => {
+  $('nameInput').value = '';
+  $('setup').hidden = false;
+  $('nameInput').focus();
+});
+
+// Écoute en temps réel
+db.collection('videos').onSnapshot(snap => {
+  videos = {};
+  snap.docs.forEach(d => videos[d.id] = d.data());
+  render();
+}, err => { $('status').textContent = 'Erreur de connexion à la base : ' + err.message; });
+
+db.collection('rankings').onSnapshot(snap => {
+  rankings = {};
+  snap.docs.forEach(d => rankings[d.id] = (d.data().order) || []);
+  render();
+});
+
+// Ordre d'une personne : ses choix d'abord, puis les nouvelles vidéos (ajout en bas)
+function orderFor(name) {
+  const base = (rankings[name] || []).filter(id => videos[id]);
+  const rest = Object.keys(videos)
+    .filter(id => !base.includes(id))
+    .sort((a, b) => (videos[a].createdAt || 0) - (videos[b].createdAt || 0));
+  return [...base, ...rest];
+}
+
+// Classement moyen : position moyenne sur toutes les listes (plus petit = mieux)
+function average() {
+  const orders = Object.keys(rankings).map(orderFor);
+  if (!orders.length) return [];
+  return Object.keys(videos).map(id => {
+    const pos = orders.map(o => o.indexOf(id) + 1);
+    return { id, avg: pos.reduce((a, b) => a + b, 0) / pos.length };
+  }).sort((a, b) => a.avg - b.avg || videos[a.id].title.localeCompare(videos[b.id].title));
+}
+
+async function saveOrder(order) {
+  if (!me) return;
+  await db.doc('rankings/' + me).set({ order });
+}
+
+async function moveItem(list, from, to) {
+  if (from === to || from == null) return;
+  const o = [...list];
+  const [x] = o.splice(from, 1);
+  o.splice(to, 0, x);
+  await saveOrder(o);
+}
+
+function myRow(id, i, list) {
+  const row = el('div', { className: 'item', draggable: true });
+  row.addEventListener('dragstart', () => { dragFrom = i; row.classList.add('dragging'); });
+  row.addEventListener('dragend', () => { row.classList.remove('dragging'); dragFrom = null; });
+  row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('over'); });
+  row.addEventListener('dragleave', () => row.classList.remove('over'));
+  row.addEventListener('drop', e => {
+    e.preventDefault();
+    row.classList.remove('over');
+    moveItem(list, dragFrom, i);
+  });
+
+  const up = el('button', { className: 'mini', textContent: '▲', disabled: i === 0,
+    onclick: () => moveItem(list, i, i - 1) });
+  const down = el('button', { className: 'mini', textContent: '▼', disabled: i === list.length - 1,
+    onclick: () => moveItem(list, i, i + 1) });
+  const del = el('button', { className: 'mini', textContent: '✕', title: 'Supprimer la vidéo',
+    onclick: async () => {
+      await db.doc('videos/' + id).delete();
+      await saveOrder(list.filter(x => x !== id));
+    } });
+
+  row.append(
+    el('span', { className: 'grip', textContent: '⋮⋮' }),
+    el('span', { className: 'pos', textContent: String(i + 1) }),
+    el('span', { className: 'title', textContent: videos[id].title }),
+    el('span', { className: 'tools' }, [up, down, del])
+  );
+  return row;
+}
+
+function readRow(id, i) {
+  return el('div', { className: 'item' }, [
+    el('span', { className: 'pos', textContent: String(i + 1) }),
+    el('span', { className: 'title', textContent: videos[id].title })
+  ]);
+}
+
+function render() {
+  // Ma liste
+  const mine = me ? orderFor(me) : [];
+  const mineEl = $('mine');
+  mineEl.replaceChildren();
+  if (!me) mineEl.append(el('p', { className: 'empty', textContent: 'Indique ton prénom pour commencer.' }));
+  else if (!mine.length) mineEl.append(el('p', { className: 'empty', textContent: 'Ajoute une première vidéo.' }));
+  mine.forEach((id, i) => mineEl.append(myRow(id, i, mine)));
+
+  // Liste des autres
+  const others = Object.keys(rankings).filter(n => n !== me);
+  const theirsEl = $('theirs');
+  theirsEl.replaceChildren();
+  if (!others.length) theirsEl.append(el('p', { className: 'empty', textContent: "L'autre n'a pas encore fait sa liste." }));
+  others.forEach(n => {
+    theirsEl.append(el('p', { className: 'empty', textContent: n }));
+    orderFor(n).forEach((id, i) => theirsEl.append(readRow(id, i)));
+  });
+
+  // Classement moyen
+  const avgEl = $('avg');
+  avgEl.replaceChildren();
+  const avg = average();
+  if (!avg.length) avgEl.append(el('p', { className: 'empty', textContent: "Rien à classer pour l'instant." }));
+  avg.forEach((r, i) => avgEl.append(el('div', { className: 'item' }, [
+    el('span', { className: 'pos', textContent: String(i + 1) }),
+    el('span', { className: 'title', textContent: videos[r.id].title }),
+    el('span', { className: 'avg', textContent: r.avg.toFixed(1) })
+  ])));
+}
+
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('newTitle').value.trim();
+  if (!title || !me) return;
+  const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  await db.doc('videos/' + id).set({ title, addedBy: me, createdAt: Date.now() });
+  await saveOrder([...orderFor(me), id]);
+  $('newTitle').value = '';
+});
+
+// Démarrage
+if (me) {
+  setName(me);
+} else {
+  $('setup').hidden = false;
+  $('addForm').querySelector('button').disabled = true;
+  $('newTitle').disabled = true;
+  $('status').textContent = 'Indique ton prénom pour commencer.';
+}
+</script>
+</body>
+</html>
