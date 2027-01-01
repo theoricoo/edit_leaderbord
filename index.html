@@ -141,13 +141,75 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;font-weight:600}
 dialog h3{font-size:15px;margin:16px 0 8px}
+nav.main{display:flex;gap:22px;margin:6px 0 20px;border-bottom:1px solid var(--line)}
+nav.main a{color:var(--muted);text-decoration:none;font-size:17px;font-weight:600;padding:6px 0 9px;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav.main a[aria-current=page]{color:var(--ink);border-color:var(--accent)}
+.seeother{margin-top:14px;width:100%}
+.gives{margin-bottom:6px}
+.gives .brow{align-items:flex-start;padding:10px 0}
+.gives .brow .ico{width:44px}
+.gives .n{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gives ol{margin:4px 0 0;padding:0;list-style:none}
+.gives li{padding:2px 0}
+#steps{display:flex;gap:8px 22px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 16px;color:var(--muted);font-size:14px;counter-reset:s}
+#steps li::before{counter-increment:s;content:counter(s) '. '}
+#steps .now{color:var(--ink);font-weight:700}
+.prep{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.prep>*{min-width:0}
+.scroll{max-height:min(520px,60vh);overflow:auto;padding-right:4px}
+.trow .title{display:flex;align-items:center;gap:10px;cursor:pointer;word-break:break-word}
+.trow input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
+.trow.on{border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.row input[type=text]{flex:1 1 160px;min-width:0}
+.primary.wide{width:100%;padding:14px;font-size:17px;font-weight:600;margin-top:8px}
+.wheelbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:20px}
+#wheel svg{display:block;width:100%;max-width:560px;margin:auto}
+.big{font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:800;margin:0 0 18px;overflow-wrap:anywhere}
+.stack{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.stack button{padding:11px 16px}
+.themehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.themehead .big{margin:0;flex:1 1 240px}
+.genrow{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.genrow label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.genrow label.q{flex:1 1 220px}
+.genrow input{width:100%;font-size:15px}
+.genrow input[type=range]{padding:0;height:30px;accent-color:var(--accent);width:190px}
+.genrow button{padding:10px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:14px}
+.chip button{border:none;background:none;color:var(--muted);padding:2px 6px}
+.chip.used{padding-right:12px;opacity:.5;text-decoration:line-through}
+#stepTheme{flex-direction:column}#stepTheme:not([hidden]){display:flex}
+.drafting .themehead{order:-2}.drafting #draftPanel{order:-1}
+.locked .chip{padding-right:12px}
+#stepTheme .panel{margin-bottom:16px;padding:16px}
+#duel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duelist{border:2px solid var(--line);border-top:6px solid var(--who);border-radius:12px;padding:16px;text-align:center;background:var(--bg);min-width:0}
+.duelist h3{margin:0 0 8px!important;font-size:16px}
+.duelist.done{border-color:var(--who)}
+.word{font-size:clamp(22px,3.6vw,38px);font-weight:800;line-height:1.15;min-height:2.4em;display:flex;align-items:center;justify-content:center;margin:10px 0;overflow-wrap:anywhere}
+.rolling .word{opacity:.55}
+.pips{display:flex;justify-content:center;gap:6px}
+.pips i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--who)}
+.pips i.bonus{width:10px;margin-left:5px} .pips i.bonus.on{background:#d9a53a}
+.choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.choices button{padding:11px 20px;font-weight:600}
+.choices button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sealed{font-weight:700;margin:0}
+#draftEnd{font-size:18px;font-weight:700;text-align:center;margin:18px 0 6px}
+#draftBar{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted)}
+#draftBar label{display:flex;gap:7px;align-items:center;margin-right:auto}
+#drawWarn{color:var(--err);font-size:14px}
+@media (max-width:760px){.prep,.wheelbox{grid-template-columns:minmax(0,1fr)}.scroll{max-height:46vh}#duel{gap:8px}.duelist{padding:12px 8px}.choices{flex-direction:column}.trow .title,.trow~.item .title{flex:1 1 0!important}.trow,#today .item{flex-wrap:nowrap}#today .item .title{flex:1}}
 #warn{color:var(--err);font-size:13px;margin:0 0 14px}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>Notre classement</h1>
+  <h1>Nos edits</h1>
   <button class="link" id="logout" type="button" hidden>Se déconnecter</button>
 </header>
 
@@ -166,6 +228,12 @@ dialog h3{font-size:15px;margin:16px 0 8px}
 
 <section id="app" hidden>
   <p class="sub" id="status">Connexion…</p>
+  <nav class="main" aria-label="Sections">
+    <a href="#classement" id="nav-rank">Classement</a>
+    <a href="#tirage" id="nav-draw">Tirage</a>
+  </nav>
+
+  <section id="sec-rank">
   <p id="warn" role="alert" hidden></p>
 
   <form class="add" id="addForm">
@@ -179,7 +247,7 @@ dialog h3{font-size:15px;margin:16px 0 8px}
 
   <div class="grid">
     <section class="panel"><h2 id="hPool">À évaluer</h2><div class="drop" id="pool"></div></section>
-    <section class="panel"><h2 id="hBadges">Badges</h2><div id="badges"></div></section>
+    <section class="panel"><h2 id="hBadges">Badges</h2><div id="badges"></div><button type="button" class="seeother" id="seeGiven"></button></section>
     <section class="panel"><h2 id="hMine">Ma liste</h2><div class="drop" id="mine"></div></section>
   </div>
 
@@ -187,12 +255,86 @@ dialog h3{font-size:15px;margin:16px 0 8px}
     <button type="button" role="tab" id="tab-general" aria-controls="view-general"></button>
     <button type="button" role="tab" id="tab-creators" aria-controls="view-creators">Par créateur</button>
     <button type="button" role="tab" id="tab-other" aria-controls="view-other"></button>
+    <button type="button" role="tab" id="tab-given" aria-controls="view-given">Badges donnés</button>
     <button type="button" role="tab" id="tab-stats" aria-controls="view-stats">Stats</button>
   </div>
   <section class="panel" role="tabpanel" id="view-general" aria-labelledby="tab-general"></section>
   <section class="two" role="tabpanel" id="view-creators" aria-labelledby="tab-creators"></section>
   <section class="panel" role="tabpanel" id="view-other" aria-labelledby="tab-other"></section>
   <section class="panel" role="tabpanel" id="view-stats" aria-labelledby="tab-stats"></section>
+  <section class="two" role="tabpanel" id="view-given" aria-labelledby="tab-given"></section>
+  </section>
+
+  <section id="sec-draw" hidden>
+    <p id="drawWarn" role="alert" hidden></p>
+    <p class="empty" id="drawLoad">Chargement…</p>
+    <ol id="steps" hidden><li>Sujets du jour</li><li>Roulette</li><li>Liste</li><li>Draft</li></ol>
+
+    <div id="stepPrep" hidden>
+      <div class="prep">
+        <section class="panel">
+          <h2 id="hLib">Tous les sujets</h2>
+          <form class="row" id="themeForm">
+            <input type="text" id="themeSearch" placeholder="Chercher ou créer un sujet" aria-label="Chercher ou créer un sujet" maxlength="60" autocomplete="off">
+            <button type="submit" id="themeAdd">Ajouter</button>
+          </form>
+          <div class="row">
+            <button type="button" id="moveSel"></button>
+            <button type="button" id="moveTop">10 premiers →</button>
+            <button type="button" id="moveRandom">10 au hasard →</button>
+          </div>
+          <p class="hint">Les plus utilisés sont en haut. Maj + clic pour cocher plusieurs sujets d'un coup.</p>
+          <div class="scroll" id="library"></div>
+        </section>
+        <section class="panel" id="todayPanel">
+          <h2 id="hToday">Tirage du jour</h2>
+          <div class="scroll" id="today"></div>
+          <button type="button" class="primary wide" id="goWheel"></button>
+          <p style="text-align:center;margin:12px 0 0"><button type="button" class="link" id="clearToday">Tout retirer</button></p>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel wheelbox" id="stepWheel" hidden>
+      <div id="wheel"></div>
+      <div id="wheelSide" aria-live="polite"></div>
+    </section>
+
+    <div id="stepTheme" hidden>
+      <div class="themehead">
+        <p class="big" id="hTheme"></p>
+        <button type="button" id="backWheel">Relancer la roulette</button>
+        <button type="button" id="newDraw">Nouveau tirage</button>
+      </div>
+      <section class="panel">
+        <h2 id="hList">Sujets possibles</h2>
+        <form class="genrow" id="genForm">
+          <label class="q">Chercher des sujets liés à<input type="text" id="query" maxlength="100" autocomplete="off"></label>
+          <label><span>Nombre de sujets : <b id="howManyOut">30</b></span><input type="range" id="howMany" min="10" max="50" value="30"></label>
+          <button type="submit" id="gen">Générer la liste</button>
+          <button type="button" id="topUp" hidden></button>
+        </form>
+        <p class="hint" id="listMsg" role="status"></p>
+        <div class="chips" id="list"></div>
+        <form class="row" id="wordForm" style="margin:0">
+          <input type="text" id="wordInput" placeholder="Ajouter vos propres sujets, séparés par des virgules" aria-label="Ajouter vos propres sujets" maxlength="300" autocomplete="off">
+          <button type="submit" id="wordAdd">Ajouter</button>
+        </form>
+      </section>
+      <section class="panel" id="draftPanel">
+        <h2>Draft</h2>
+        <p class="hint" id="draftHint"></p>
+        <button type="button" class="primary wide" id="goDraft">Lancer la draft</button>
+        <div id="duel" hidden></div>
+        <p id="draftEnd" role="status" hidden></p>
+        <div id="draftBar" hidden>
+          <label><input type="checkbox" id="sameScreen"> On est sur le même écran</label>
+          <button type="button" id="redoDraft">Refaire une draft</button>
+          <button type="button" id="stopDraft"></button>
+        </div>
+      </section>
+    </div>
+  </section>
 </section>
 </main>
 
@@ -277,6 +419,7 @@ let openId = null;      // titre ouvert dans la fiche
 auth.onAuthStateChanged(user => {
   unsubs.forEach(f => f());
   unsubs = [];
+  resetDraw();
   videos = {}; rankings = {}; history = []; badgeLogs = {}; ready = {}; badgeKey = ''; historyBlocked = badgesBlocked = false;
   $('warn').hidden = true;
   me = user ? Object.keys(USERS).find(k => USERS[k].email === user.email) || null : null;
@@ -289,7 +432,9 @@ auth.onAuthStateChanged(user => {
     $('status').textContent = 'Connecté en tant que ' + USERS[me].label + '.';
     $('newCreator').value = me;
     startListeners();
+    startDraw();
     render();
+    renderDraw();
   } else if ($('detail').open) $('detail').close();
 });
 
@@ -669,6 +814,7 @@ function render() {
   fill($('mine'), mine.map((id, i) => mineRow(id, i, mine, mineBefore)), 'Glisse ici les titres de « À évaluer » pour les classer.');
 
   renderBadges();
+  renderGiven();
 
   const other = Object.keys(USERS).find(u => u !== me);
   const theirs = listOf(other), theirsBefore = previous(other);
@@ -686,6 +832,24 @@ function render() {
 }
 
 // ---------- Badges ----------
+// Qui a donné quoi : l'autre en premier, puis moi
+const totalGiven = u => BADGE_KEYS.reduce((n, b) => n + (given[u][b] || []).length, 0);
+function renderGiven() {
+  const other = PLAYERS.find(u => u !== me), max = BADGE_KEYS.length * MAX_PAR_BADGE;
+  $('seeGiven').textContent = 'Voir les badges de ' + USERS[other].label + ' (' + totalGiven(other) + '/' + max + ')';
+  $('view-given').replaceChildren(...[other, me].map(u => el('section', { className: 'panel gives' }, [
+    el('h2', { textContent: (u === me ? 'Mes badges' : 'Badges de ' + USERS[u].label) + ' (' + totalGiven(u) + '/' + max + ')' }),
+    ...BADGE_KEYS.map(b => {
+      const ids = given[u][b] || [];
+      return el('div', { className: 'brow' + (ids.length ? '' : ' off') }, [
+        el('span', { className: 'ico' }, [star(b, 40, true)]),
+        el('div', { className: 'txt' }, [el('b', { textContent: BADGES[b].label }),
+          el('ol', {}, ids.length ? ids.map(id => el('li', {}, [titleEl(id)])) : [el('li', { textContent: 'Aucun pour le moment' })])]),
+        el('span', { className: 'n', textContent: ids.length + '/' + MAX_PAR_BADGE })]);
+    })])));
+}
+$('seeGiven').onclick = () => { tab = 'given'; showTab(); $('tab-given').focus(); $('view-given').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
 function renderBadges() {
   const mine = given[me], total = BADGE_KEYS.reduce((n, b) => n + (mine[b] || []).length, 0);
   $('hBadges').textContent = 'Badges (' + total + '/' + BADGE_KEYS.length * MAX_PAR_BADGE + ')';
@@ -845,7 +1009,7 @@ function renderCreators(base) {
 }
 
 // ---------- Onglets ----------
-const TABS = ['general', 'creators', 'other', 'stats'];
+const TABS = ['general', 'creators', 'other', 'given', 'stats'];
 function showTab() {
   for (const t of TABS) {
     $('view-' + t).hidden = t !== tab;
@@ -1139,6 +1303,535 @@ $('addForm').addEventListener('submit', e => {
   $('newTitle').value = '';
   write(() => db.doc('videos/' + id).set({ title, creator, addedBy: me, createdAt: Date.now() }));
 });
+
+// =====================================================================
+// TIRAGE : sujets, roulette, liste générée et draft (partagés en direct)
+// =====================================================================
+const DEFAULT_THEMES = ['Véhicule', 'Animal', 'Voiture', 'Sport', 'Foot', 'Matériau', 'Lettre/chiffre', 'Couleur', 'Personnalité publique',
+  'Personnage de fiction', 'Arme', 'Plante', 'Bâtiment public', 'Marque', 'Pays', 'Musique', 'Nourriture/boisson', 'Monument', 'Outil'];
+const MIN_DRAFT = 8;        // de quoi fournir 4 sujets à chacun
+const TIRAGES = 3;          // tirages normaux par personne, avant la cartouche bonus
+const SPIN_MS = 5500;
+const REEL_MS = 2600;
+const PLAYERS = Object.keys(USERS);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+let draw = {};              // documents reçus : themes, session, mots
+let drawReady = false, drawBlocked = false;
+let picked = new Set();     // sujets cochés à gauche
+let lastPicked = null;
+let spinSeen = null, spinning = false, wheelAngle = 0;
+let reelSeen = {}, reeling = {};
+let busy = false;
+let sameScreen = false;
+try { sameScreen = localStorage.getItem('meme-ecran') === '1'; } catch {}
+
+const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const slug = t => plain(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || encodeURIComponent(t.trim()).replace(/[%.]/g, '_');
+const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const newId = () => Date.now().toString(36) + rand(1e6).toString(36);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const session = () => ({ phase: 'prep', today: [], wheel: [], removed: [], spin: null, theme: null, query: '', list: [], draft: null, ...draw.session });
+
+function resetDraw() {
+  draw = {}; drawReady = drawBlocked = false; picked.clear(); lastPicked = null;
+  spinSeen = null; spinning = false; wheelAngle = 0; reelSeen = {}; reeling = {};
+}
+
+function startDraw() {
+  unsubs.push(db.collection('tirage').onSnapshot({ includeMetadataChanges: true }, snap => {
+    if (!drawReady && snap.metadata.fromCache) return;
+    const first = !drawReady;
+    drawReady = true;
+    draw = {};
+    snap.docs.forEach(d => draw[d.id] = d.data());
+    if (first) {   // à l'ouverture, on montre l'état actuel sans rejouer les animations
+      const s = session();
+      spinSeen = s.spin && s.spin.id;
+      if (s.draft) PLAYERS.forEach(u => reelSeen[u] = s.draft.id + ':' + s.draft.p[u].d);
+    }
+    renderDraw();
+  }, () => { drawBlocked = true; renderDraw(); }));
+}
+
+// Toute modification passe par une transaction : vous pouvez cliquer en même temps sans rien écraser
+async function mutate(name, fn) {
+  try {
+    await db.runTransaction(async tx => {
+      const ref = db.doc('tirage/' + name);
+      const snap = await tx.get(ref);
+      const next = fn(snap.exists ? structuredClone(snap.data()) : {});
+      if (next) tx.set(ref, next);
+    });
+    $('drawWarn').hidden = true;
+  } catch (err) { drawWarn('Action non enregistrée : ' + err.message); }
+}
+const update = fn => mutate('session', d => {
+  const s = { phase: 'prep', today: [], wheel: [], removed: [], spin: null, theme: null, query: '', list: [], draft: null, ...d };
+  return fn(s) === false ? null : s;
+});
+function drawWarn(text) { $('drawWarn').textContent = text; $('drawWarn').hidden = false; }
+
+// ---------- Étape 1 : bibliothèque de sujets ----------
+function themes() {
+  const items = {};
+  DEFAULT_THEMES.forEach(label => items[slug(label)] = { label, uses: 0 });
+  Object.entries((draw.themes || {}).items || {}).forEach(([k, v]) => items[k] = { ...items[k], ...v });
+  return Object.entries(items).filter(([, v]) => !v.deleted).map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => (b.uses || 0) - (a.uses || 0) || a.label.localeCompare(b.label, 'fr'));
+}
+const setTheme = (label, values) => mutate('themes', d => {
+  const items = d.items || {};
+  items[slug(label)] = { uses: 0, ...items[slug(label)], label, ...values };
+  return { ...d, items };
+});
+const libraryRows = () => {
+  const taken = new Set(session().today.map(slug)), find = plain($('themeSearch').value.trim());
+  return themes().filter(t => !taken.has(t.id) && plain(t.label).includes(find));
+};
+function addToday(labels) {
+  if (!labels.length) return;
+  labels.forEach(l => picked.delete(slug(l)));
+  return update(s => { const have = new Set(s.today.map(slug)); s.today.push(...labels.filter(l => !have.has(slug(l)))); });
+}
+
+function renderLibrary() {
+  const s = session(), rows = libraryRows(), all = themes();
+  picked = new Set([...picked].filter(id => all.some(t => t.id === id) && !s.today.some(l => slug(l) === id)));
+  $('hLib').textContent = 'Tous les sujets (' + all.length + ')';
+  const addWord = $('themeSearch').value.trim();
+  $('themeAdd').disabled = !addWord || all.some(t => t.id === slug(addWord));
+  fill($('library'), rows.map((t, i) => {
+    const box = el('input', { type: 'checkbox', checked: picked.has(t.id), id: 'th-' + t.id });
+    const row = el('div', { className: 'item trow' + (picked.has(t.id) ? ' on' : ''), draggable: true }, [
+      el('label', { className: 'title' }, [box, el('span', { textContent: t.label })]),
+      ...(t.uses ? [el('span', { className: 'count', textContent: t.uses + '×', title: 'Utilisé dans ' + plural(t.uses, 'tirage') })] : []),
+      btn('✕', 'Supprimer « ' + t.label + ' » de la bibliothèque', () => {
+        if (confirm('Supprimer « ' + t.label + ' » de la bibliothèque pour vous deux ?')) setTheme(t.label, { deleted: true });
+      }),
+      btn('→', 'Ajouter « ' + t.label + ' » au tirage du jour', () => addToday([t.label]))
+    ]);
+    box.addEventListener('click', e => {
+      const on = box.checked, from = rows.findIndex(r => r.id === lastPicked);
+      const range = e.shiftKey && from >= 0 ? rows.slice(Math.min(from, i), Math.max(from, i) + 1) : [t];
+      range.forEach(r => on ? picked.add(r.id) : picked.delete(r.id));
+      lastPicked = t.id;
+      renderLibrary();
+      $('th-' + t.id).focus();
+    });
+    row.addEventListener('dragstart', e => {
+      const ids = picked.has(t.id) ? [...picked] : [t.id];
+      e.dataTransfer.setData('application/x-sujets', JSON.stringify(all.filter(x => ids.includes(x.id)).map(x => x.label)));
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    return row;
+  }), addWord ? 'Aucun sujet à ce nom. Clique sur Ajouter pour le créer.' : 'Tous les sujets sont dans le tirage du jour.');
+  $('moveSel').disabled = !picked.size;
+  $('moveSel').textContent = picked.size ? 'Ajouter la sélection (' + picked.size + ') →' : 'Ajouter la sélection →';
+  $('moveTop').disabled = $('moveRandom').disabled = !rows.length;
+
+  $('hToday').textContent = 'Tirage du jour (' + s.today.length + ')';
+  fill($('today'), s.today.map(l => el('div', { className: 'item' }, [
+    btn('←', 'Retirer « ' + l + ' » du tirage du jour', () => update(x => { x.today = x.today.filter(y => y !== l); })),
+    el('span', { className: 'title', textContent: l })])), 'Coche des sujets à gauche, puis ajoute-les ici.');
+  $('clearToday').disabled = !s.today.length;
+  $('goWheel').disabled = !s.today.length;
+  $('goWheel').textContent = s.today.length === 1 ? 'Prendre ce thème directement' : 'Passer à la roulette';
+}
+
+const selectedLabels = () => themes().filter(t => picked.has(t.id)).map(t => t.label);
+$('moveSel').onclick = () => addToday(selectedLabels());
+$('moveTop').onclick = () => addToday(libraryRows().slice(0, 10).map(t => t.label));
+$('moveRandom').onclick = () => addToday(shuffle(libraryRows()).slice(0, 10).map(t => t.label));
+$('clearToday').onclick = () => update(s => { s.today = []; });
+$('themeSearch').addEventListener('input', () => renderLibrary());
+$('themeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const label = $('themeSearch').value.trim();
+  if (!label || $('themeAdd').disabled) return;
+  $('themeSearch').value = '';
+  setTheme(label[0].toUpperCase() + label.slice(1), { deleted: false });
+});
+$('todayPanel').addEventListener('dragover', e => { if (e.dataTransfer.types.includes('application/x-sujets')) e.preventDefault(); });
+$('todayPanel').addEventListener('drop', e => {
+  const raw = e.dataTransfer.getData('application/x-sujets');
+  if (!raw) return;
+  e.preventDefault();
+  addToday(JSON.parse(raw));
+});
+
+// ---------- Étape 2 : roulette ----------
+const setActive = (s, label) => { Object.assign(s, { phase: 'theme', theme: label, query: label, list: [], draft: null }); };
+
+$('goWheel').onclick = async () => {
+  const labels = [...session().today];
+  if (!labels.length) return;
+  await update(s => {
+    if (s.phase !== 'prep') return false;
+    if (labels.length === 1) setActive(s, labels[0]);
+    else Object.assign(s, { phase: 'wheel', wheel: labels, removed: [], spin: null, theme: null, list: [], draft: null });
+  });
+  // « Les plus utilisés » : un passage dans un tirage compte pour un
+  mutate('themes', d => {
+    const items = d.items || {};
+    labels.forEach(label => { const k = slug(label), o = items[k] || {}; items[k] = { label, ...o, uses: (o.uses || 0) + 1 }; });
+    return { ...d, items };
+  });
+};
+const spin = s => { s.spin = { id: newId(), i: rand(s.wheel.length), turns: 6 + rand(3), at: (15 + rand(70)) / 100 }; };
+const landed = s => s.spin ? s.wheel[s.spin.i] : null;
+const ifSame = (id, fn) => update(s => s.phase === 'wheel' && (s.spin ? s.spin.id : null) === id ? fn(s) : false);
+
+const WHEEL = ['#e5484d', '#257de0', '#f2a600', '#8e4ec6', '#30a46c', '#f47230', '#12a5a5', '#d6409f'];
+function buildWheel(labels) {
+  const n = labels.length, a = 360 / n, C = 200, R = 192;
+  const pt = (deg, r) => (C + r * Math.sin(deg * Math.PI / 180)).toFixed(2) + ' ' + (C - r * Math.cos(deg * Math.PI / 180)).toFixed(2);
+  const root = svg('svg', { viewBox: '0 0 400 400', role: 'img', 'aria-label': 'Roulette : ' + labels.join(', ') });
+  const g = svg('g', { id: 'wheelTurn' });
+  const size = Math.max(8, Math.min(19, a * 2.1));
+  labels.forEach((label, i) => {
+    const c = n % WHEEL.length === 1 && i === n - 1 ? 4 : i % WHEEL.length;
+    g.append(svg('path', { d: `M${C} ${C}L${pt(i * a, R)}A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${pt((i + 1) * a, R)}Z`, fill: WHEEL[c], stroke: '#fff', 'stroke-width': 1.5 }));
+    const fit = Math.max(8, Math.min(size, 126 / (label.length * .56))), max = Math.floor(126 / (fit * .56));   // texte réduit pour tenir dans la part
+    g.append(svg('text', { x: C + R - 32, y: C, transform: `rotate(${(i + .5) * a - 90} ${C} ${C})`, 'text-anchor': 'end', 'dominant-baseline': 'central',
+      style: `fill:${c === 2 ? '#241a00' : '#fff'};font-size:${fit}px;font-weight:700` }, label.length > max ? label.slice(0, max - 1) + '…' : label));
+  });
+  root.append(svg('circle', { cx: C, cy: C, r: 197, fill: 'url(#gold)' }), g, svg('circle', { cx: C, cy: C, r: 30, fill: 'url(#gold)' }), svg('circle', { cx: C, cy: C, r: 25, fill: 'url(#night)' }),
+    svg('path', { d: 'M184 0H216L200 34Z', fill: 'var(--ink)', stroke: 'var(--card)', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  g.style.transformOrigin = '200px 200px';
+  return root;
+}
+
+let wheelKey = '';
+function renderWheel() {
+  const s = session();
+  if (s.phase !== 'wheel') { wheelKey = ''; spinning = false; return; }
+  const key = JSON.stringify(s.wheel);
+  if (key !== wheelKey) {
+    wheelKey = key;
+    spinning = false;
+    wheelAngle = s.spin ? -(s.spin.i + s.spin.at) * 360 / s.wheel.length : 0;
+    $('wheel').replaceChildren(buildWheel(s.wheel));
+    $('wheelTurn').style.transform = `rotate(${wheelAngle}deg)`;
+  }
+  if (s.spin && s.spin.id !== spinSeen) {
+    spinSeen = s.spin.id;
+    const id = s.spin.id, from = ((wheelAngle % 360) + 360) % 360;
+    wheelAngle = s.spin.turns * 360 - (s.spin.i + s.spin.at) * 360 / s.wheel.length;
+    spinning = true;
+    const g = $('wheelTurn');
+    g.style.transform = `rotate(${wheelAngle}deg)`;
+    g.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${wheelAngle}deg)` }],
+      { duration: calm.matches ? 300 : SPIN_MS, easing: 'cubic-bezier(.12,.75,.12,1)' });
+    setTimeout(() => { if (spinSeen === id) { spinning = false; renderWheel(); } }, calm.matches ? 300 : SPIN_MS);
+  }
+  const box = $('wheelSide'), now = landed(s), id = s.spin ? s.spin.id : null;
+  const act = (text, cls, fn) => el('button', { type: 'button', className: cls, textContent: text, onclick: () => ifSame(id, fn) });
+  const kids = [];
+  if (spinning) kids.push(el('p', { className: 'big', textContent: 'Ça tourne…' }));
+  else if (!now) kids.push(el('p', { className: 'big', textContent: s.removed.length ? 'On relance ?' : 'Prêts ?' }),
+    act('Lancer la roue', 'primary', spin));
+  else {
+    const last = s.wheel.length === 2;
+    kids.push(el('p', { className: 'hint', textContent: 'La roue est tombée sur' }), el('p', { className: 'big', textContent: now }),
+      el('div', { className: 'stack' }, [
+        act('Garder comme thème', 'primary', x => setActive(x, now)),
+        act('Relancer la roue', '', spin),
+        act(last ? 'Enlever : le thème sera « ' + s.wheel.find((_, i) => i !== s.spin.i) + ' »' : 'Enlever de la roue', '', x => {
+          x.removed.push(x.wheel.splice(x.spin.i, 1)[0]);
+          x.spin = null;
+          if (x.wheel.length === 1) setActive(x, x.wheel[0]);
+        })]));
+  }
+  kids.push(el('p', { className: 'hint', textContent: plural(s.wheel.length, 'sujet') + ' sur la roue' }));
+  if (s.removed.length) kids.push(el('p', { className: 'hint', textContent: 'Enlevés : ' + s.removed.join(', ') }));
+  kids.push(el('button', { type: 'button', className: 'link', textContent: 'Revenir aux sujets', onclick: () => update(x => { x.phase = 'prep'; x.spin = null; }) }));
+  box.replaceChildren(...kids);
+}
+
+// ---------- Étape 3 : moteur de recherche par le sens ----------
+// vecteurs.bin : 41 000 mots français placés dans un espace où les sens proches sont voisins.
+// mots.txt : les sujets possibles, rangés par catégories. Tout se calcule dans le navigateur.
+const STOP = new Set(('le la les l un une des du de d au aux à et ou en dans sur sous par pour avec sans ce cet cette ces c qui que qu quoi dont où on peut peux truc trucs chose choses ' +
+  'trouver trouve trouvé trouvable il elle y a est sont être avoir se s n ne pas plus tout tous toute toutes mon ma mes ton ta tes son sa ses nos vos leur leurs chez j je tu nous vous ils elles ' +
+  'genre type comme quelque quelques faire fait acheter vendu vend fois si mot mots liste lié liés rapport').split(' '));
+let engine = null;
+const loadEngine = () => engine = engine || Promise.all([
+  fetch('mots.txt', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('mots.txt est introuvable à côté de la page'); return r.text(); }),
+  fetch('vecteurs.bin').then(r => { if (!r.ok) throw Error('vecteurs.bin est introuvable à côté de la page'); return r.arrayBuffer(); })
+]).then(([text, bin]) => buildEngine(text, bin)).catch(err => { engine = null; throw err; });
+
+function buildEngine(text, bin) {
+  const head = new DataView(bin), n = head.getUint32(4, true), D = head.getUint32(8, true), len = head.getUint32(12, true);
+  const vocab = new Map(), bare = new Map();
+  new TextDecoder().decode(new Uint8Array(bin, 16, len)).split('\n').forEach((w, i) => {
+    vocab.set(w, i);
+    if (!bare.has(plain(w))) bare.set(plain(w), i);   // « vehicule » marche aussi
+  });
+  const weight = new Uint8Array(bin, 16 + len, n), data = new Int8Array(bin, 16 + len + n, n * D);
+
+  const tokens = t => t.toLowerCase().normalize('NFC').match(/[0-9a-zà-öø-ÿœæ]+/g) || [];
+  const keys = t => { const all = tokens(t), k = all.filter(x => !STOP.has(x)); return k.length ? k : all; };
+  const norm = t => keys(t).map(x => plain(x).replace(/[sx]$/, '')).join(' ');
+  const unit = v => { let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1; return v.map(x => x / s); };
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < D; i++) s += a[i] * b[i]; return s; };
+  const vec = t => {
+    const v = new Float32Array(D);
+    let found = false;
+    for (const k of keys(t)) {
+      const row = vocab.has(k) ? vocab.get(k) : bare.get(plain(k));
+      if (row === undefined) continue;
+      found = true;
+      let s = 0;
+      for (let i = 0; i < D; i++) s += data[row * D + i] ** 2;
+      const f = weight[row] / 255 / Math.sqrt(s);
+      for (let i = 0; i < D; i++) v[i] += data[row * D + i] * f;
+    }
+    return found ? unit(v) : null;
+  };
+
+  const cats = [], items = new Map(), alias = new Map();
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('//')) continue;
+    if (line.startsWith('#')) {
+      const [name, syn = ''] = line.replace(/^#+/, '').split('|').map(x => x.trim());
+      const names = [name.replace('/', ' '), ...syn.split(',').map(x => x.trim()).filter(Boolean)];
+      const c = cats.push({ name, cross: line.startsWith('##'), vecs: names.map(vec).filter(Boolean) }) - 1;
+      for (const a of new Set([name, ...name.split('/'), ...name.split(' et '), ...names].map(norm))) if (a) alias.set(a, [...(alias.get(a) || []), c]);
+    } else if (cats.length) line.split(',').map(x => x.trim()).filter(Boolean).forEach(w => {
+      const k = w.toLowerCase();
+      if (!items.has(k)) items.set(k, { w, cats: new Set(), v: vec(w) });
+      items.get(k).cats.add(cats.length - 1);
+    });
+  }
+  cats.forEach((c, i) => {   // sens moyen de chaque catégorie
+    const m = new Float32Array(D);
+    for (const it of items.values()) if (it.v && it.cats.has(i)) for (let k = 0; k < D; k++) m[k] += it.v[k];
+    c.mean = unit(m);
+  });
+
+  // Renvoie les sujets du plus proche au plus éloigné, avec un peu de hasard pour varier les listes
+  return function search(theme, extra = []) {
+    const full = norm(theme), direct = new Map();
+    let rest = ' ' + full + ' ';
+    for (const [a, cs] of alias) {
+      if (!(' ' + full + ' ').includes(' ' + a + ' ')) continue;
+      cs.forEach(c => direct.set(c, Math.max(direct.get(c) || 0, a === full ? .62 : .42)));
+      if (a !== full) rest = rest.replace(' ' + a + ' ', ' ');
+    }
+    const exact = [...direct.values()].some(v => v > .5);
+    if (exact) direct.forEach((v, c) => v > .5 || direct.delete(c));
+    else if ([...direct.keys()].some(c => cats[c].cross)) direct.forEach((v, c) => direct.set(c, v + (cats[c].cross ? .12 : -.17)));
+
+    let q = vec(theme);
+    const r = direct.size && rest.trim() ? vec(rest) : null;
+    if (q && r && !exact) q = unit(q.map((x, i) => .35 * x + .65 * r[i]));
+    if (!q && !direct.size) return [];
+    const near = cats.map(c => {
+      if (!q) return 0;
+      const best = Math.max(0, ...c.vecs.map(v => dot(v, q)));
+      return Math.max(0, Math.min(1, ((c.cross ? best : .6 * best + .4 * dot(c.mean, q)) - .38) / .4)) * .35;
+    });
+    direct.forEach((v, c) => near[c] = v);
+    const noise = exact ? .45 : .1, skip = '-' + slug(theme) + '-', out = [];
+    for (const it of items.values()) {
+      if (skip.includes('-' + slug(it.w) + '-')) continue;   // pas le thème lui-même
+      let best = 0, hits = 0;
+      for (const c of it.cats) { best = Math.max(best, near[c]); if (direct.has(c)) hits++; }
+      out.push({ w: it.w, s: (q && it.v ? dot(q, it.v) : 0) + best + (hits > 1 && !exact ? .3 : 0) + Math.random() * noise });
+    }
+    out.sort((a, b) => b.s - a.s);
+    return [...new Map([...extra, ...out.map(x => x.w)].map(w => [slug(w), w])).values()];
+  };
+}
+
+const learned = theme => (((draw.mots || {}).items || {})[slug(theme)] || []);
+async function generate(keep) {
+  const s = session(), query = $('query').value.trim() || s.theme, n = +$('howMany').value;
+  busy = true;
+  renderList();
+  $('listMsg').textContent = 'Recherche des sujets… (le premier chargement prend quelques secondes)';
+  try {
+    const search = await loadEngine();
+    const kept = keep ? s.list : [], have = new Set(kept.map(slug));
+    const found = search(query, shuffle(learned(query))).filter(w => !have.has(slug(w)));
+    if (!found.length) $('listMsg').textContent = 'Je ne connais pas ce mot. Essaie un synonyme ou décris-le autrement, par exemple « bricolage maison ».';
+    else {
+      const list = [...kept, ...found.slice(0, Math.max(0, n - kept.length))].sort((a, b) => a.localeCompare(b, 'fr'));
+      await update(x => { if (x.theme !== s.theme || x.draft) return false; x.query = query; x.list = list; });
+      $('listMsg').textContent = '';
+    }
+  } catch (err) {
+    $('listMsg').textContent = location.protocol === 'file:' ? 'La liste ne peut se générer que sur le site en ligne, pas depuis le fichier ouvert sur ton PC.' : 'Impossible de charger le dictionnaire : ' + err.message;
+  }
+  busy = false;
+  renderList();
+}
+
+function renderList() {
+  const s = session(), lock = !!s.draft;
+  $('stepTheme').className = lock ? 'drafting' : '';
+  $('list').className = 'chips' + (lock ? ' locked' : '');
+  $('hTheme').textContent = s.theme || '';
+  if (document.activeElement !== $('query')) $('query').value = s.query || s.theme || '';
+  $('hList').textContent = 'Sujets possibles (' + s.list.length + ')';
+  $('gen').textContent = s.list.length ? 'Tout regénérer' : 'Générer la liste';
+  $('gen').className = s.list.length ? '' : 'primary';
+  $('gen').disabled = busy || lock;
+  $('topUp').hidden = !s.list.length || s.list.length >= +$('howMany').value;
+  $('topUp').textContent = 'Compléter jusqu\'à ' + $('howMany').value;
+  $('topUp').disabled = busy || lock;
+  $('wordAdd').disabled = $('wordInput').disabled = lock;
+  $('list').replaceChildren(...s.list.map(w => el('span', { className: 'chip' + (lock && s.draft.used.includes(w) ? ' used' : '') }, [w,
+    ...(lock ? [] : [btn('✕', 'Retirer « ' + w + ' »', () => update(x => { x.list = x.list.filter(y => y !== w); }))])])));
+}
+$('gen').onclick = () => generate(false);
+$('topUp').onclick = () => generate(true);
+$('howMany').addEventListener('input', () => { $('howManyOut').textContent = $('howMany').value; renderList(); });
+$('genForm').addEventListener('submit', e => { e.preventDefault(); if (!$('gen').disabled) generate(false); });
+$('wordForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const words = $('wordInput').value.split(',').map(w => w.trim()).filter(Boolean), theme = session().query || session().theme;
+  if (!words.length || session().draft) return;
+  $('wordInput').value = '';
+  await update(s => { const have = new Set(s.list.map(slug)); s.list.push(...words.filter(w => !have.has(slug(w)))); });
+  mutate('mots', d => {   // retenu pour les prochaines listes de ce thème
+    const items = d.items || {}, old = items[slug(theme)] || [], have = new Set(old.map(slug));
+    items[slug(theme)] = [...old, ...words.filter(w => !have.has(slug(w)))];
+    return { ...d, items };
+  });
+});
+$('backWheel').onclick = () => update(s => {
+  if (s.wheel.length < 2) Object.assign(s, { wheel: [...s.today], removed: [] });
+  Object.assign(s, { phase: s.wheel.length > 1 ? 'wheel' : 'prep', spin: null, theme: null, list: [], draft: null });
+});
+$('newDraw').onclick = () => update(s => { Object.assign(s, { phase: 'prep', wheel: [], removed: [], spin: null, theme: null, list: [], draft: null }); });
+
+// ---------- Étape 4 : draft ----------
+function pickWord(s) {
+  const free = s.list.filter(w => !s.draft.used.includes(w));
+  const w = free[rand(free.length)];
+  s.draft.used.push(w);
+  return w;
+}
+$('goDraft').onclick = $('redoDraft').onclick = () => {
+  const before = (session().draft || {}).id || null;
+  update(s => {
+    if (s.list.length < MIN_DRAFT || ((s.draft || {}).id || null) !== before) return false;
+    s.draft = { id: newId(), used: [], p: {} };
+    PLAYERS.forEach(u => s.draft.p[u] = { w: pickWord(s), d: 1, c: null, ok: false });
+  });
+};
+$('stopDraft').onclick = () => update(s => { s.draft = null; });
+
+function choose(u, c) {
+  const { id, p } = session().draft, d = p[u].d;
+  update(s => {
+    if (!s.draft || s.draft.id !== id || s.draft.p[u].d !== d || s.draft.p[u].ok) return false;
+    s.draft.p[u].c = c;
+    const open = PLAYERS.filter(x => !s.draft.p[x].ok);
+    if (open.some(x => !s.draft.p[x].c)) return;      // on attend l'autre
+    open.forEach(x => {
+      const p = s.draft.p[x];
+      if (p.c === 'keep') p.ok = true;
+      else Object.assign(p, { w: pickWord(s), d: p.d + 1, c: null, ok: p.d + 1 > TIRAGES });   // la cartouche bonus est définitive
+    });
+  });
+}
+
+// Défilement des sujets avant de s'arrêter sur le bon
+function reel(u, key, delay) {
+  reeling[u] = key;
+  const t0 = performance.now(), dur = calm.matches ? 200 : REEL_MS + delay;
+  const step = () => {
+    if (reeling[u] !== key) return;
+    const s = session(), t = (performance.now() - t0) / dur, node = $('word-' + u);
+    if (!s.draft || t >= 1) { reeling[u] = null; renderDraft(); return; }
+    if (node) node.textContent = s.list[rand(s.list.length)];
+    setTimeout(step, 45 + 330 * t ** 3);
+  };
+  step();
+}
+
+function renderDraft() {
+  const s = session(), d = s.draft;
+  $('goDraft').hidden = !!d;
+  $('goDraft').disabled = s.list.length < MIN_DRAFT;
+  $('draftHint').hidden = !!d;
+  $('draftHint').textContent = s.list.length < MIN_DRAFT ? 'Il faut au moins ' + MIN_DRAFT + ' sujets dans la liste pour lancer la draft.'
+    : 'Chacun reçoit un sujet au hasard : ' + TIRAGES + ' tirages, puis une cartouche bonus si c\'est vraiment trop dur.';
+  $('duel').hidden = $('draftBar').hidden = !d;
+  if (!d) { reelSeen = {}; reeling = {}; $('draftEnd').hidden = true; return; }
+  PLAYERS.forEach((u, i) => {
+    const key = d.id + ':' + d.p[u].d;
+    if (reelSeen[u] !== key) { reelSeen[u] = key; reel(u, key, i * 700); }
+  });
+  const moving = PLAYERS.some(u => reeling[u]);
+  $('duel').replaceChildren(...PLAYERS.map(u => {
+    const p = d.p[u], roll = !!reeling[u], mine = u === me || sameScreen, done = p.ok && !roll, other = USERS[PLAYERS.find(x => x !== u)].label;
+    const bonus = p.d > TIRAGES, last = p.d === TIRAGES;
+    const old = roll && $('word-' + u);
+    const word = el('p', { className: 'word', id: 'word-' + u, textContent: roll ? (old ? old.textContent : '…') : p.w });
+    const choice = (c, text, cls) => {
+      const b = el('button', { type: 'button', className: cls, textContent: text, onclick: () => choose(u, c) });
+      b.setAttribute('aria-pressed', String(p.c === c));
+      return b;
+    };
+    const foot = roll ? el('p', { className: 'hint', textContent: bonus ? 'Cartouche bonus…' : 'Tirage…' })
+      : done ? el('p', { className: 'sealed', textContent: bonus ? 'Sujet attribué (cartouche bonus)' : 'Sujet attribué' })
+      : mine ? el('div', {}, [el('div', { className: 'choices' }, [choice('keep', 'Je garde', 'keep'), choice('drop', last ? 'Cartouche bonus' : 'Je laisse', 'dropit')]),
+          el('p', { className: 'hint', textContent: p.c ? 'Choix enregistré, en attente de ' + other + '. Tu peux encore changer.' : last ? 'Dernier tirage normal. Le sujet de la cartouche bonus sera définitif.' : '' })])
+      : el('p', { className: 'hint', textContent: p.c ? USERS[u].label + ' a choisi.' : USERS[u].label + ' réfléchit…' });
+    const pips = el('div', { className: 'pips' }, [...Array(TIRAGES + 1)].map((_, i) => el('i', { className: (i < p.d ? 'on' : '') + (i === TIRAGES ? ' bonus' : '') })));
+    pips.setAttribute('role', 'img');
+    pips.setAttribute('aria-label', bonus ? 'Cartouche bonus utilisée' : 'Tirage ' + p.d + ' sur ' + TIRAGES);
+    const card = el('section', { className: 'duelist' + (done ? ' done' : '') + (roll ? ' rolling' : '') }, [el('h3', { textContent: USERS[u].label }), pips, word, foot]);
+    card.style.setProperty('--who', CREATOR_COLOR[u]);
+    return card;
+  }));
+  const over = PLAYERS.every(u => d.p[u].ok) && !moving;
+  $('draftEnd').hidden = !over;
+  if (over) $('draftEnd').textContent = PLAYERS.map(u => USERS[u].label + ' fait « ' + d.p[u].w + ' »').join(', ') + '. Bon montage !';
+  $('redoDraft').hidden = !over;
+  $('stopDraft').textContent = over ? 'Modifier la liste' : 'Arrêter la draft';
+}
+$('sameScreen').checked = sameScreen;
+$('sameScreen').onchange = () => {
+  sameScreen = $('sameScreen').checked;
+  try { localStorage.setItem('meme-ecran', sameScreen ? '1' : '0'); } catch {}
+  renderDraft();
+};
+
+// ---------- Affichage général du tirage ----------
+function renderDraw() {
+  if (!me) return;
+  const s = session(), show = drawReady && !drawBlocked;
+  if (drawBlocked) drawWarn('Il manque la nouvelle règle Firestore « tirage » : publie-la pour activer cette section.');
+  $('drawLoad').hidden = drawReady || drawBlocked;
+  $('steps').hidden = !show;
+  $('stepPrep').hidden = !show || s.phase !== 'prep';
+  $('stepWheel').hidden = !show || s.phase !== 'wheel';
+  $('stepTheme').hidden = !show || s.phase !== 'theme';
+  if (!show) return;
+  const at = s.phase === 'prep' ? 0 : s.phase === 'wheel' ? 1 : s.draft ? 3 : 2;
+  [...$('steps').children].forEach((n, i) => { n.className = i === at ? 'now' : i < at ? 'past' : ''; });
+  renderLibrary();
+  renderWheel();
+  if (s.phase === 'theme') { renderList(); renderDraft(); loadEngine().catch(() => {}); }
+}
+
+// ---------- Navigation entre Classement et Tirage ----------
+function showSection() {
+  const draws = location.hash === '#tirage';
+  $('sec-rank').hidden = draws;
+  $('sec-draw').hidden = !draws;
+  $('nav-rank').setAttribute('aria-current', draws ? 'false' : 'page');
+  $('nav-draw').setAttribute('aria-current', draws ? 'page' : 'false');
+  if (!draws && me && isReady()) render();
+}
+addEventListener('hashchange', showSection);
+showSection();
 </script>
 </body>
 </html>
